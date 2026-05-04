@@ -4,7 +4,7 @@ Bootstrap CIs for comparing CounterMem vs RAGAS correlations on the matched Expe
 
 Joins:
   - reports/ragas_expertqa_200.parquet (has human_support_ratio, ragas_* scores)
-  - reports/expertqa_roca_openai_0_500.parquet (has pls/rss/nr/etc)
+  - reports/expertqa_countermem_openai_0_500.parquet (has pls/rss/nr/etc)
 on (question, revised_answer_string).
 
 Outputs a compact text summary (optionally TeX).
@@ -44,17 +44,17 @@ def bootstrap_ci(values: np.ndarray, alpha: float = 0.05) -> tuple[float, float]
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--ragas", type=Path, default=Path("reports/ragas_expertqa_200.parquet"))
-    ap.add_argument("--roca", type=Path, default=Path("reports/expertqa_roca_openai_0_500.parquet"))
+    ap.add_argument("--countermem", type=Path, default=Path("reports/expertqa_countermem_openai_0_500.parquet"))
     ap.add_argument("--bootstrap", type=int, default=2000)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out-tex", type=Path, default=None)
     args = ap.parse_args()
 
     ragas = pd.read_parquet(args.ragas)
-    roca = pd.read_parquet(args.roca)
+    countermem = pd.read_parquet(args.countermem)
 
     keys = ["question", "revised_answer_string"]
-    df = ragas.merge(roca, how="inner", on=keys, suffixes=("_ragas", "_roca"))
+    df = ragas.merge(countermem, how="inner", on=keys, suffixes=("_ragas", "_countermem"))
     if df.empty:
         raise SystemExit("Join is empty; check inputs/keys.")
 

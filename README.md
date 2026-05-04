@@ -36,7 +36,7 @@ LLM-call cost beyond the behavioural test itself.
 ## Repository layout
 
 ```
-src/roca/         core package: dataset, RAG model, metrics, pipeline,
+src/countermem/         core package: dataset, RAG model, metrics, pipeline,
                   propagation components
 scripts/          experiment drivers, table/figure exporters, judges,
                   baseline implementations (RAGAS, RAGChecker)
@@ -67,7 +67,7 @@ python scripts/k_sweep_end2end_langchain.py
 
 # 2. Run the CounterMem interventions on RAGBench / ExpertQA / DelucionQA
 python scripts/interventional_ragbench_eval.py
-python scripts/run_expertqa_roca_ollama.py
+python scripts/run_expertqa_countermem_ollama.py
 python scripts/exp5_naturalistic_conflict.py
 
 # 3. Diagnostics, baselines, and audits
@@ -87,7 +87,7 @@ python scripts/plot_propagation_trace_distribution.py
 LLM-judge calls in the analysis scripts use the Anthropic Batches API with
 prompt caching; set `ANTHROPIC_API_KEY` before running them. Heavy
 generation runs (Qwen3-8B) use a local Ollama server — see the prompts and
-decoding settings inside `src/roca/model.py`.
+decoding settings inside `src/countermem/model.py`.
 
 ## Notes for reviewers
 

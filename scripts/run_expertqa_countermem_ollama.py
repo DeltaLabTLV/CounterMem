@@ -11,12 +11,12 @@ We aggregate them into a support ratio and compare with CounterMem signals:
   - attrib_reliability: (1 - pls + avg_rss + nr) / 3
 
 Usage:
-  python3 scripts/run_expertqa_roca_ollama.py \
+  python3 scripts/run_expertqa_countermem_ollama.py \
     --data data/ExpertQA/expertqa_flat.parquet \
     --model qwen3:8b \
     --base-url http://localhost:11434 \
     --limit 10 \
-    --out reports/expertqa_roca.parquet
+    --out reports/expertqa_countermem.parquet
 """
 
 from __future__ import annotations
@@ -33,18 +33,18 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-# Загрузить переменные окружения из .env файла
+# Load environment variables from .env
 env_path = Path(__file__).parent.parent / ".env"
 if env_path.exists():
     load_dotenv(env_path)
-    print(f"✓ Загружен .env файл из {env_path}", file=sys.stderr)
+    print(f"Loaded .env from {env_path}", file=sys.stderr)
 else:
     load_dotenv()
 
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.roca.metrics import semantic_similarity, cluster_documents_semantic
+from src.countermem.metrics import semantic_similarity, cluster_documents_semantic
 
 OPENAI_KEY = os.getenv("OPENAI_API_KEY")
 
@@ -197,7 +197,7 @@ def main() -> None:
     parser.add_argument("--max-evidence", type=int, default=4)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--api-key", type=str, default=os.getenv("ANTHROPIC_API_KEY"))
-    parser.add_argument("--out", type=Path, default=Path("reports/expertqa_roca.parquet"))
+    parser.add_argument("--out", type=Path, default=Path("reports/expertqa_countermem.parquet"))
     args = parser.parse_args()
 
     df = pd.read_parquet(args.data)

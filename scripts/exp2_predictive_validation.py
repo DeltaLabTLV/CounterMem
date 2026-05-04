@@ -3,7 +3,7 @@
 Experiment 2: predictive validation of (1-PLS) over RAGAS+base on ExpertQA.
 
 Uses two existing parquets:
-  - reports/expertqa_roca_openai_0_500.parquet (n=500, has support_ratio, base_quality, pls, avg_rss, nr)
+  - reports/expertqa_countermem_openai_0_500.parquet (n=500, has support_ratio, base_quality, pls, avg_rss, nr)
   - reports/ragas_expertqa_200.parquet         (n=200, has human_support_ratio, ragas_faithfulness, ragas_context_precision)
 
 Outputs:
@@ -26,7 +26,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 REPO = Path(__file__).resolve().parent.parent
-ROCA_PARQUET = REPO / "reports" / "expertqa_roca_openai_0_500.parquet"
+COUNTERMEM_PARQUET = REPO / "reports" / "expertqa_countermem_openai_0_500.parquet"
 RAGAS_PARQUET = REPO / "reports" / "ragas_expertqa_200.parquet"
 OUT_DIR = REPO / "reports" / "neurips"
 
@@ -257,12 +257,12 @@ def main():
     args = ap.parse_args()
     args.out_dir.mkdir(parents=True, exist_ok=True)
 
-    roca = pd.read_parquet(ROCA_PARQUET)
+    countermem = pd.read_parquet(COUNTERMEM_PARQUET)
     ragas = pd.read_parquet(RAGAS_PARQUET)
 
     # --- Merge on (question, model) — both parquets share these.
     merged = pd.merge(
-        roca[["question", "model", "support_ratio", "base_quality", "pls", "avg_rss", "nr", "attrib_reliability"]],
+        countermem[["question", "model", "support_ratio", "base_quality", "pls", "avg_rss", "nr", "attrib_reliability"]],
         ragas[["question", "model", "human_support_ratio", "ragas_faithfulness", "ragas_context_precision"]],
         on=["question", "model"],
         how="inner",
@@ -275,7 +275,7 @@ def main():
 
     # --- Correlations on full n=500
     sigs_full = ["pls", "avg_rss", "nr", "base_quality", "attrib_reliability"]
-    corr_full = correlations_table(roca.assign(target=roca["support_ratio"]), "target", sigs_full)
+    corr_full = correlations_table(countermem.assign(target=countermem["support_ratio"]), "target", sigs_full)
     corr_full["scope"] = "n=500 CounterMem-only"
 
     # --- Correlations on matched n=200

@@ -3,9 +3,9 @@
 Export a mean±std LaTeX table for ExpertQA CounterMem runs (and a few correlation stats).
 
 Example:
-  python3 scripts/export_expertqa_roca_table.py \
-    --data reports/sigir_experiments/expertqa_roca_n500.parquet \
-    --out reports/sigir_experiments/expertqa_roca_n500_table.tex
+  python3 scripts/export_expertqa_countermem_table.py \
+    --data reports/sigir_experiments/expertqa_countermem_n500.parquet \
+    --out reports/sigir_experiments/expertqa_countermem_n500_table.tex
 """
 
 import argparse
@@ -48,7 +48,7 @@ def main() -> None:
     parser.add_argument("--data", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--caption", type=str, default="ExpertQA (n=500)")
-    parser.add_argument("--label", type=str, default="tab:expertqa-roca")
+    parser.add_argument("--label", type=str, default="tab:expertqa-countermem")
     parser.add_argument("--support-threshold", type=float, default=0.5)
     args = parser.parse_args()
 

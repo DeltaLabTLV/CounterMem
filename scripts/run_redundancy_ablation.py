@@ -31,7 +31,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.append(str(REPO))
 load_dotenv(REPO / ".env")
 
-from src.roca.metrics import (  # noqa: E402
+from src.countermem.metrics import (  # noqa: E402
     cluster_documents_legacy,
     cluster_documents_semantic,
     sas_similarity,

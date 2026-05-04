@@ -124,13 +124,13 @@ def main() -> None:
     # --- ExpertQA ---
     expertqa_flat = Path("data/ExpertQA/expertqa_flat.parquet")
     if expertqa_flat.exists():
-        out_parquet = args.out_dir / f"expertqa_roca_n{args.limit}.parquet"
+        out_parquet = args.out_dir / f"expertqa_countermem_n{args.limit}.parquet"
         out_false = args.out_dir / f"expertqa_false_confident_n{args.limit}.csv"
 
         run(
             [
                 sys.executable,
-                "scripts/run_expertqa_roca_ollama.py",
+                "scripts/run_expertqa_countermem_ollama.py",
                 "--data",
                 str(expertqa_flat),
                 "--limit",
@@ -150,7 +150,7 @@ def main() -> None:
         run(
             [
                 sys.executable,
-                "scripts/analyze_expertqa_roca.py",
+                "scripts/analyze_expertqa_countermem.py",
                 "--data",
                 str(out_parquet),
                 "--support-threshold",

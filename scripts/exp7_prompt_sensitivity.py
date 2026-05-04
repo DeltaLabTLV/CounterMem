@@ -27,7 +27,7 @@ from tqdm import tqdm
 REPO = Path(__file__).resolve().parent.parent
 sys.path.append(str(REPO))
 load_dotenv(REPO / ".env")
-from src.roca.metrics import sas_similarity  # noqa: E402
+from src.countermem.metrics import sas_similarity  # noqa: E402
 
 ANTHROPIC_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 

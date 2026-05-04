@@ -42,7 +42,7 @@ load_dotenv(REPO / ".env")
 
 from langchain_core.documents import Document  # noqa: E402
 
-from src.roca.langchain_rag import (  # noqa: E402
+from src.countermem.langchain_rag import (  # noqa: E402
     chunk_documents,
     load_faiss,
     rerank_docs_simple,

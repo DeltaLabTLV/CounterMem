@@ -243,7 +243,7 @@ def write_back(args):
             by_parquet.setdefault(m["parquet"], []).append(m)
 
     # Need SAS for NR computation
-    from src.roca.metrics import sas_similarity_pairs
+    from src.countermem.metrics import sas_similarity_pairs
 
     for parquet_str, items in by_parquet.items():
         p = Path(parquet_str)

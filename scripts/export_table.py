@@ -57,13 +57,13 @@ def main() -> None:
     parser.add_argument(
         "--report",
         type=Path,
-        default=Path("reports/roca_results.json"),
-        help="Input JSON report from run_roca.py",
+        default=Path("reports/countermem_results.json"),
+        help="Input JSON report from run_countermem.py",
     )
     parser.add_argument(
         "--out",
         type=Path,
-        default=Path("reports/roca_table.tex"),
+        default=Path("reports/countermem_table.tex"),
         help="Output LaTeX table path",
     )
     args = parser.parse_args()

@@ -12,7 +12,7 @@ from typing import Optional
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.roca import (
+from src.countermem import (
     HeuristicRAGModel,
     CounterMemEvaluator,
     QAExample,
@@ -90,7 +90,7 @@ def main() -> None:
     parser.add_argument(
         "--report",
         type=Path,
-        default=Path("reports/roca_results.json"),
+        default=Path("reports/countermem_results.json"),
         help="Where to write detailed metrics.",
     )
     args = parser.parse_args()

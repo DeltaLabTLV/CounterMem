@@ -44,7 +44,7 @@ sys.path.append(str(REPO))
 load_dotenv(REPO / ".env")
 
 from langchain_core.documents import Document  # noqa: E402
-from src.roca.langchain_rag import (  # noqa: E402
+from src.countermem.langchain_rag import (  # noqa: E402
     HybridRetriever,
     build_bm25_retriever,
     build_faiss_vectorstore,
@@ -54,7 +54,7 @@ from src.roca.langchain_rag import (  # noqa: E402
     save_faiss,
     vectorstore_as_retriever,
 )
-from src.roca.metrics import sas_similarity_pairs  # noqa: E402
+from src.countermem.metrics import sas_similarity_pairs  # noqa: E402
 
 ANTHROPIC_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 HAIKU_MODEL = "claude-haiku-4-5"

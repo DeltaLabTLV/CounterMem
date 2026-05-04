@@ -24,7 +24,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 REPO = Path(__file__).resolve().parent.parent
-ROCA_PARQUET = REPO / "reports" / "expertqa_roca_openai_0_500.parquet"
+COUNTERMEM_PARQUET = REPO / "reports" / "expertqa_countermem_openai_0_500.parquet"
 RAGAS_GPT = REPO / "reports" / "ragas_expertqa_200.parquet"
 RAGAS_CLAUDE = REPO / "reports" / "neurips" / "ragas_expertqa_200_claude_sonnet.parquet"
 OUT_DIR = REPO / "reports" / "neurips"
@@ -58,14 +58,14 @@ def boot_delta(oof_a, oof_b, y, *, metric="roc", n_iter=2000, seed=42):
 
 
 def main():
-    roca = pd.read_parquet(ROCA_PARQUET)
+    countermem = pd.read_parquet(COUNTERMEM_PARQUET)
     ragas_gpt = pd.read_parquet(RAGAS_GPT)
     ragas_claude = pd.read_parquet(RAGAS_CLAUDE)
 
     # Build full CounterMem feature set on ExpertQA n=500
-    roca["one_minus_pls"] = 1.0 - roca["pls"]
-    roca["cns_score"] = 1.0 - roca["avg_rss"]   # CNS = 1-RSS (high CNS = answer changes when redundant cluster removed)
-    roca["one_minus_nr"] = 1.0 - roca["nr"]      # high (1-NR) = answer changed under noise → noise-sensitive
+    countermem["one_minus_pls"] = 1.0 - countermem["pls"]
+    countermem["cns_score"] = 1.0 - countermem["avg_rss"]   # CNS = 1-RSS (high CNS = answer changes when redundant cluster removed)
+    countermem["one_minus_nr"] = 1.0 - countermem["nr"]      # high (1-NR) = answer changed under noise → noise-sensitive
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -74,7 +74,7 @@ def main():
     # ============================
     for judge_name, ragas_df in [("gpt4omini", ragas_gpt), ("claude_sonnet", ragas_claude)]:
         merged = pd.merge(
-            roca[["question", "model", "support_ratio", "base_quality", "pls",
+            countermem[["question", "model", "support_ratio", "base_quality", "pls",
                   "avg_rss", "nr", "one_minus_pls", "cns_score", "one_minus_nr"]],
             ragas_df[["question", "model", "ragas_faithfulness", "ragas_context_precision"]],
             on=["question", "model"], how="inner",
@@ -132,7 +132,7 @@ def main():
     # (2) Subgroup / failure-mode analysis (use Claude-judge for stronger RAGAS reference)
     # ============================
     merged = pd.merge(
-        roca[["question", "model", "support_ratio", "pls", "avg_rss", "nr", "one_minus_pls", "cns_score"]],
+        countermem[["question", "model", "support_ratio", "pls", "avg_rss", "nr", "one_minus_pls", "cns_score"]],
         ragas_claude[["question", "model", "ragas_faithfulness", "ragas_context_precision"]],
         on=["question", "model"], how="inner",
     ).dropna(subset=["ragas_faithfulness", "ragas_context_precision"]).reset_index(drop=True)
@@ -140,17 +140,17 @@ def main():
     # Define "RAGAS pass" (faithfulness ≥ 0.8) and "CounterMem flag" patterns
     merged["ragas_pass"] = ((merged["ragas_faithfulness"] >= 0.8) & (merged["ragas_context_precision"] >= 0.8)).astype(int)
     # CounterMem red-flag: high PLS (high leakage)
-    merged["roca_high_pls"] = (merged["pls"] >= 0.5).astype(int)
+    merged["countermem_high_pls"] = (merged["pls"] >= 0.5).astype(int)
     # CounterMem red-flag: high RSS = high stability under removal = redundant or leakage
-    merged["roca_high_rss"] = (merged["avg_rss"] >= 0.5).astype(int)
+    merged["countermem_high_rss"] = (merged["avg_rss"] >= 0.5).astype(int)
     # Combined CounterMem red-flag: any of the above
-    merged["roca_flag_any"] = (merged["roca_high_pls"] | merged["roca_high_rss"]).astype(int)
+    merged["countermem_flag_any"] = (merged["countermem_high_pls"] | merged["countermem_high_rss"]).astype(int)
 
     # Truth: human_supported_low (support_ratio < 0.5 = problem)
     merged["human_problem"] = (merged["support_ratio"] < 0.5).astype(int)
 
     print("\n=== Coverage matrix: RAGAS pass × CounterMem red-flag (judge: Claude-Sonnet) ===")
-    cov = pd.crosstab([merged["ragas_pass"], merged["roca_flag_any"]], merged["human_problem"], margins=True)
+    cov = pd.crosstab([merged["ragas_pass"], merged["countermem_flag_any"]], merged["human_problem"], margins=True)
     cov.columns = [f"human_problem={c}" if isinstance(c, (int, np.integer)) else c for c in cov.columns]
     print(cov)
 
@@ -165,9 +165,9 @@ def main():
         "RAGAS-faith < 0.8": (merged["ragas_faithfulness"] < 0.8).astype(int),
         "RAGAS-cp < 0.8": (merged["ragas_context_precision"] < 0.8).astype(int),
         "RAGAS-pass-fail (either<0.8)": (1 - merged["ragas_pass"]).astype(int),
-        "CounterMem: PLS ≥ 0.5 (high leakage)": merged["roca_high_pls"],
-        "CounterMem: RSS ≥ 0.5 (stable under removal)": merged["roca_high_rss"],
-        "CounterMem combined (any flag)": merged["roca_flag_any"],
+        "CounterMem: PLS ≥ 0.5 (high leakage)": merged["countermem_high_pls"],
+        "CounterMem: RSS ≥ 0.5 (stable under removal)": merged["countermem_high_rss"],
+        "CounterMem combined (any flag)": merged["countermem_flag_any"],
     }
     rows = []
     for name, det in detectors.items():
@@ -196,13 +196,13 @@ def main():
     ragas_pass_human_problem = merged[(merged["ragas_pass"] == 1) & (merged["human_problem"] == 1)]
     print(f"  n = {len(ragas_pass_human_problem)} (RAGAS missed)")
     if len(ragas_pass_human_problem) > 0:
-        print(f"    of which CounterMem caught: {int(ragas_pass_human_problem['roca_flag_any'].sum())} ({100*ragas_pass_human_problem['roca_flag_any'].mean():.1f}%)")
+        print(f"    of which CounterMem caught: {int(ragas_pass_human_problem['countermem_flag_any'].sum())} ({100*ragas_pass_human_problem['countermem_flag_any'].mean():.1f}%)")
 
     print("\n=== RAGAS fails but human says OK (RAGAS over-flags) ===")
     ragas_fail_human_ok = merged[(merged["ragas_pass"] == 0) & (merged["human_problem"] == 0)]
     print(f"  n = {len(ragas_fail_human_ok)} (RAGAS over-flagged)")
     if len(ragas_fail_human_ok) > 0:
-        print(f"    of which CounterMem also flagged (false positive): {int(ragas_fail_human_ok['roca_flag_any'].sum())} ({100*ragas_fail_human_ok['roca_flag_any'].mean():.1f}%)")
+        print(f"    of which CounterMem also flagged (false positive): {int(ragas_fail_human_ok['countermem_flag_any'].sum())} ({100*ragas_fail_human_ok['countermem_flag_any'].mean():.1f}%)")
 
     # Save merged with all features for inspection
     merged.to_parquet(OUT_DIR / "exp2_multimetric_merged.parquet", index=False)

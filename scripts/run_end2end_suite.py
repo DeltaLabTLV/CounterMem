@@ -43,7 +43,7 @@ def run_one(
 ) -> None:
     cmd = [
         "python3",
-        "scripts/run_langchain_roca_pipeline.py",
+        "scripts/run_langchain_countermem_pipeline.py",
         "--dataset",
         dataset,
         "--limit",

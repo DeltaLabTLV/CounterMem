@@ -32,9 +32,9 @@ REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "reports" / "neurips"
 
 DATASETS = {
-    "TechQA": REPO / "reports" / "roca_techqa_val_304_claude.parquet",
-    "HotpotQA": REPO / "reports" / "roca_hotpotqa_val_424_claude.parquet",
-    "PubMedQA": REPO / "reports" / "roca_pubmedqa_val_500_claude.parquet",
+    "TechQA": REPO / "reports" / "countermem_techqa_val_304_claude.parquet",
+    "HotpotQA": REPO / "reports" / "countermem_hotpotqa_val_424_claude.parquet",
+    "PubMedQA": REPO / "reports" / "countermem_pubmedqa_val_500_claude.parquet",
 }
 
 METRICS = ["adherence_score", "relevance_score", "utilization_score", "completeness_score"]

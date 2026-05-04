@@ -28,12 +28,12 @@ import pandas as pd
 REPO = Path(__file__).resolve().parent.parent
 import sys
 sys.path.append(str(REPO))
-from src.roca.metrics import cluster_documents_semantic  # noqa: E402
+from src.countermem.metrics import cluster_documents_semantic  # noqa: E402
 
 DATASETS = {
-    "hotpotqa": REPO / "reports" / "roca_hotpotqa_val_424_claude.parquet",
-    "techqa":   REPO / "reports" / "roca_techqa_val_304_claude.parquet",
-    "pubmedqa": REPO / "reports" / "roca_pubmedqa_val_500_claude.parquet",
+    "hotpotqa": REPO / "reports" / "countermem_hotpotqa_val_424_claude.parquet",
+    "techqa":   REPO / "reports" / "countermem_techqa_val_304_claude.parquet",
+    "pubmedqa": REPO / "reports" / "countermem_pubmedqa_val_500_claude.parquet",
 }
 
 THRESHOLDS = [0.5, 0.6, 0.7, 0.8]

@@ -23,12 +23,12 @@ import sys
 
 import pandas as pd
 
-# Allow importing `src.roca.*` when running as a script.
+# Allow importing `src.countermem.*` when running as a script.
 REPO_ROOT = Path(__file__).parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.append(str(REPO_ROOT))
 
-from src.roca.metrics import sas_similarity_pairs  # noqa: E402
+from src.countermem.metrics import sas_similarity_pairs  # noqa: E402
 
 
 def _pairs(df: pd.DataFrame, a_col: str, b_col: str) -> List[Tuple[str, str]]:

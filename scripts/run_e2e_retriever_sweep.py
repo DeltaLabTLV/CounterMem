@@ -38,7 +38,7 @@ load_dotenv(REPO / ".env")
 
 from langchain_core.documents import Document  # noqa: E402
 
-from src.roca.langchain_rag import (  # noqa: E402
+from src.countermem.langchain_rag import (  # noqa: E402
     HybridRetriever,
     build_bm25_retriever,
     build_faiss_vectorstore,
@@ -48,7 +48,7 @@ from src.roca.langchain_rag import (  # noqa: E402
     save_faiss,
     vectorstore_as_retriever,
 )
-from src.roca.metrics import (  # noqa: E402
+from src.countermem.metrics import (  # noqa: E402
     cluster_documents_semantic,
     sas_similarity,
     sas_similarity_pairs,
@@ -58,11 +58,9 @@ from src.roca.metrics import (  # noqa: E402
 # --- Detectors ---
 ABSTAIN_PATTERNS = [
     r"\b(i don't know|i do not know|cannot answer|can't answer|insufficient|not enough information|no information|unable to determine|can not answer)\b",
-    r"\b(не знаю|недостаточно информации|не могу ответить)\b",
 ]
 CONFLICT_PATTERNS = [
     r"\b(contradict|conflict|inconsistent|disagree|two sources|different answers)\b",
-    r"\b(противореч|конфликт|несогласован)\b",
 ]
 
 

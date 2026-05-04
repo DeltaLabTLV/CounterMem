@@ -9,7 +9,7 @@ from typing import List, Dict
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.roca.dataset import write_dataset
+from src.countermem.dataset import write_dataset
 
 
 def build_dataset() -> List[Dict]:

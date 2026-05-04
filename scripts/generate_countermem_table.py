@@ -65,7 +65,7 @@ Attribution Reliability & ${mean_ar:.3f} \\pm {std_ar:.3f}$ \\\\
 
 if __name__ == "__main__":
     if len(sys.argv) != 3:
-        print("Usage: python3 generate_roca_table.py <input.json> <output.tex>")
+        print("Usage: python3 generate_countermem_table.py <input.json> <output.tex>")
         sys.exit(1)
     
     generate_table(Path(sys.argv[1]), Path(sys.argv[2]))

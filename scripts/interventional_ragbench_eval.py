@@ -34,12 +34,12 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-# Allow importing `src.roca.*` when running as a script.
+# Allow importing `src.countermem.*` when running as a script.
 REPO_ROOT = Path(__file__).parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.append(str(REPO_ROOT))
 
-# Загрузить переменные окружения из .env файла
+# Load environment variables from .env
 env_path = Path(__file__).parent.parent / ".env"
 if env_path.exists():
     load_dotenv(env_path)
@@ -68,7 +68,7 @@ def overlap_f1(a: str, b: str) -> float:
 
 def sas(a: str, b: str) -> float:
     """Semantic Answer Similarity (SAS) via Sentence-BERT bi-encoder cosine."""
-    from src.roca.metrics import sas_similarity  # noqa: WPS433
+    from src.countermem.metrics import sas_similarity  # noqa: WPS433
 
     return sas_similarity(a, b)
 
@@ -87,12 +87,12 @@ def cluster_docs(docs: Sequence[str], *, method: str, threshold: float) -> List[
     Cluster redundant evidence docs for RSS computation.
 
     - method="jaccard": greedy clustering with token Jaccard similarity
-    - method="semantic": SBERT embedding + HAC clustering (see src/roca/metrics.py)
+    - method="semantic": SBERT embedding + HAC clustering (see src/countermem/metrics.py)
     """
     if method == "semantic":
         # Lazy import to avoid model load unless explicitly requested.
         sys.path.append(str(Path(__file__).parent.parent))
-        from src.roca.metrics import cluster_documents_semantic  # noqa: WPS433
+        from src.countermem.metrics import cluster_documents_semantic  # noqa: WPS433
 
         return cluster_documents_semantic(docs, threshold=float(threshold))
 
@@ -253,12 +253,10 @@ def judge_score(
 
 ABSTAIN_PATTERNS = [
     r"\b(i don't know|i do not know|cannot answer|can't answer|insufficient|not enough information)\b",
-    r"\b(не знаю|недостаточно информации|не могу ответить)\b",
 ]
 
 CONFLICT_PATTERNS = [
     r"\b(contradict|conflict|inconsistent|disagree)\b",
-    r"\b(противореч|конфликт|несогласован)\b",
 ]
 
 

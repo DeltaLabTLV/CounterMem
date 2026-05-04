@@ -31,7 +31,7 @@ from tqdm import tqdm
 
 sys.path.append(str(Path(__file__).parent.parent))
 
-from src.roca.langchain_rag import (  # noqa: E402
+from src.countermem.langchain_rag import (  # noqa: E402
     build_bm25_retriever,
     build_faiss_vectorstore,
     chunk_documents,

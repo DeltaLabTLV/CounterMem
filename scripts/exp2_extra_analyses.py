@@ -19,7 +19,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 REPO = Path(__file__).resolve().parent.parent
-ROCA_PARQUET = REPO / "reports" / "expertqa_roca_openai_0_500.parquet"
+COUNTERMEM_PARQUET = REPO / "reports" / "expertqa_countermem_openai_0_500.parquet"
 RAGAS_PARQUET = REPO / "reports" / "ragas_expertqa_200.parquet"
 OUT_DIR = REPO / "reports" / "neurips"
 
@@ -63,16 +63,16 @@ def bootstrap_auc(scores: np.ndarray, y: np.ndarray, *, n_iter: int = 2000, seed
 
 def main():
     OUT_DIR.mkdir(parents=True, exist_ok=True)
-    roca = pd.read_parquet(ROCA_PARQUET)
+    countermem = pd.read_parquet(COUNTERMEM_PARQUET)
     ragas = pd.read_parquet(RAGAS_PARQUET)
     merged = pd.merge(
-        roca[["question", "model", "support_ratio", "base_quality", "pls", "avg_rss", "nr"]],
+        countermem[["question", "model", "support_ratio", "base_quality", "pls", "avg_rss", "nr"]],
         ragas[["question", "model", "ragas_faithfulness", "ragas_context_precision"]],
         on=["question", "model"], how="inner",
     )
 
     # Add (1-PLS) feature
-    for df_ in (roca, merged):
+    for df_ in (countermem, merged):
         df_["one_minus_pls"] = 1.0 - df_["pls"]
 
     # ============ (A) Threshold-free analysis on matched n=200 ============
@@ -114,11 +114,11 @@ def main():
     print(df_a.to_string(index=False))
 
     # ============ (B) Univariate AUC bootstrap on full n=500 ============
-    y_full = (roca["support_ratio"] >= 0.5).astype(int).to_numpy()
+    y_full = (countermem["support_ratio"] >= 0.5).astype(int).to_numpy()
     rows_b = []
     for name, col in [("1-PLS", "one_minus_pls"), ("base_quality", "base_quality"),
                       ("avg_rss", "avg_rss"), ("nr", "nr")]:
-        scores = roca[col].fillna(roca[col].median()).to_numpy()
+        scores = countermem[col].fillna(countermem[col].median()).to_numpy()
         if name == "1-PLS":
             # Already 1-PLS in column "one_minus_pls"
             pass

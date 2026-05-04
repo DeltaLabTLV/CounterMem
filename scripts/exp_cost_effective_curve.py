@@ -30,7 +30,7 @@ import pandas as pd
 from sklearn.metrics import f1_score, roc_auc_score, average_precision_score, precision_recall_curve
 
 REPO = Path(__file__).resolve().parent.parent
-ROCA_PARQUET = REPO / "reports" / "expertqa_roca_openai_0_500.parquet"
+COUNTERMEM_PARQUET = REPO / "reports" / "expertqa_countermem_openai_0_500.parquet"
 RAGAS_GPT = REPO / "reports" / "ragas_expertqa_200.parquet"
 RAGAS_CLAUDE = REPO / "reports" / "neurips" / "ragas_expertqa_200_claude_sonnet.parquet"
 OUT_DIR = REPO / "reports" / "neurips"
@@ -46,13 +46,13 @@ def best_f1(y_true, scores, *, higher_means_problem=True):
 
 
 def main():
-    roca = pd.read_parquet(ROCA_PARQUET)
+    countermem = pd.read_parquet(COUNTERMEM_PARQUET)
     ragas_gpt = pd.read_parquet(RAGAS_GPT)
     ragas_claude = pd.read_parquet(RAGAS_CLAUDE)
 
     # Merge on (question, model) for matched comparison
     base = pd.merge(
-        roca[["question", "model", "support_ratio", "base_quality", "pls", "avg_rss", "nr"]],
+        countermem[["question", "model", "support_ratio", "base_quality", "pls", "avg_rss", "nr"]],
         ragas_claude[["question", "model", "ragas_faithfulness", "ragas_context_precision"]],
         on=["question", "model"], how="inner",
     ).dropna().reset_index(drop=True)

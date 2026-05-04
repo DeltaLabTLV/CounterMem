@@ -25,7 +25,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.roca.metrics import semantic_similarity  # noqa: E402
+from src.countermem.metrics import semantic_similarity  # noqa: E402
 
 
 OUT_PATH = ROOT / "reports" / "recomputed_20260120" / "sim_metric_sensitivity_table.tex"

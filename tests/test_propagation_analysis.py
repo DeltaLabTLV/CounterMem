@@ -1,6 +1,6 @@
 import numpy as np
 
-from src.roca.bootstrap_utils import bootstrap_mean_ci, paired_bootstrap_delta_ci
+from src.countermem.bootstrap_utils import bootstrap_mean_ci, paired_bootstrap_delta_ci
 
 
 def test_bootstrap_mean_ci_recovers_known_mean():

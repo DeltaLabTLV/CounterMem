@@ -3,8 +3,8 @@
 Analyze CounterMem outputs against human support labels in ExpertQA.
 
 Usage:
-  python3 scripts/analyze_expertqa_roca.py \
-    --data reports/expertqa_roca_sample3.parquet \
+  python3 scripts/analyze_expertqa_countermem.py \
+    --data reports/expertqa_countermem_sample3.parquet \
     --support-threshold 0.5
 """
 

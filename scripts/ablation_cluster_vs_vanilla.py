@@ -30,7 +30,7 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-# Загрузить переменные окружения из .env файла
+# Load environment variables from .env
 env_path = Path(__file__).parent.parent / ".env"
 if env_path.exists():
     load_dotenv(env_path)

@@ -46,7 +46,7 @@ load_dotenv(REPO / ".env")
 
 from langchain_core.documents import Document  # noqa: E402
 
-from src.roca.langchain_rag import (  # noqa: E402
+from src.countermem.langchain_rag import (  # noqa: E402
     chunk_documents,
     load_faiss,
     rerank_docs_simple,
@@ -450,7 +450,7 @@ def run_deletion(args):
     )
     base_idx = CorpusIndex(chunks, base_vs)
 
-    from src.roca.metrics import sas_similarity_pairs
+    from src.countermem.metrics import sas_similarity_pairs
 
     rows = []
     for i, row in tqdm(df.iterrows(), total=len(df), desc=f"deletion {args.dataset}"):
@@ -460,7 +460,7 @@ def run_deletion(args):
         gold = list(gd) if gd is not None and hasattr(gd, "__iter__") else []
 
         # --- Baseline: corpus intact, retrieve k, generate ---
-        from src.roca.langchain_rag import build_bm25_retriever, vectorstore_as_retriever
+        from src.countermem.langchain_rag import build_bm25_retriever, vectorstore_as_retriever
         if args.retriever == "bm25":
             base_retr = build_bm25_retriever(chunks, k=int(args.k))
             base_pool = base_retr.invoke(question)

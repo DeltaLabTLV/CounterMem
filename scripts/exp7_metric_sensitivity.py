@@ -24,9 +24,9 @@ from scipy.stats import spearmanr
 REPO = Path(__file__).resolve().parent.parent
 import sys
 sys.path.append(str(REPO))
-from src.roca.metrics import jaccard_similarity, sas_similarity_pairs, semantic_similarity  # noqa: E402
+from src.countermem.metrics import jaccard_similarity, sas_similarity_pairs, semantic_similarity  # noqa: E402
 
-DATA = REPO / "reports" / "expertqa_roca_openai_0_500.parquet"
+DATA = REPO / "reports" / "expertqa_countermem_openai_0_500.parquet"
 
 
 def main():

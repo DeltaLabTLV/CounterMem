@@ -17,12 +17,12 @@ def main():
     for ax, ds in zip(axes, ["techqa", "pubmedqa"]):
         sub = df[df["dataset"] == ds]
         dbscan = sub[sub["method"] == "DBSCAN"].sort_values("max_cluster")
-        roca = sub[sub["method"] == "CounterMem HAC"]
+        countermem = sub[sub["method"] == "CounterMem HAC"]
         ax.plot(dbscan["max_cluster"], dbscan["answer_change"], "o-", color="tab:blue", label="DBSCAN (eps sweep)")
         for _, r in dbscan.iterrows():
             ax.annotate(f"$\\epsilon={r['eps']:.2f}$", (r["max_cluster"], r["answer_change"]),
                         xytext=(5, -10), textcoords="offset points", fontsize=8)
-        ax.scatter(roca["max_cluster"], roca["answer_change"], marker="*", s=200,
+        ax.scatter(countermem["max_cluster"], countermem["answer_change"], marker="*", s=200,
                    color="tab:red", zorder=5, label="CounterMem HAC complete-linkage")
         # Linear trend on DBSCAN points
         x, y = dbscan["max_cluster"].values, dbscan["answer_change"].values
@@ -30,10 +30,10 @@ def main():
         xx = np.linspace(x.min() - 0.3, x.max() + 0.3, 50)
         ax.plot(xx, m * xx + b, "--", color="gray", alpha=0.5, label=f"Linear fit ($\\beta={m:.3f}$)")
         # Compute residual for CounterMem
-        roca_x = roca["max_cluster"].iloc[0]
-        roca_y = roca["answer_change"].iloc[0]
-        predicted = m * roca_x + b
-        residual = roca_y - predicted
+        countermem_x = countermem["max_cluster"].iloc[0]
+        countermem_y = countermem["answer_change"].iloc[0]
+        predicted = m * countermem_x + b
+        residual = countermem_y - predicted
         ax.set_title(f"{ds} (CounterMem residual = {residual:+.3f})")
         ax.set_xlabel("Mean max-cluster size")
         if ds == "techqa":

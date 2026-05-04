@@ -25,7 +25,7 @@ def main():
     # Load combined RAGBench Claude-Haiku data
     dfs = []
     for ds in ["hotpotqa_val_424", "techqa_val_304", "pubmedqa_val_500"]:
-        p = REPO / "reports" / f"roca_{ds}_claude.parquet"
+        p = REPO / "reports" / f"countermem_{ds}_claude.parquet"
         if not p.exists():
             print(f"[skip] {p}")
             continue

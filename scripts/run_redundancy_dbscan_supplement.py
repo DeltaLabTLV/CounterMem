@@ -26,7 +26,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.append(str(REPO))
 load_dotenv(REPO / ".env")
 
-from src.roca.metrics import SemanticEvaluator, cluster_documents_dbscan, sas_similarity  # noqa: E402
+from src.countermem.metrics import SemanticEvaluator, cluster_documents_dbscan, sas_similarity  # noqa: E402
 
 # Pre-warm SBERT embedder in main thread to avoid race during ThreadPool init
 _ = SemanticEvaluator.get_embedder()

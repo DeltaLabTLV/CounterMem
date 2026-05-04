@@ -8,7 +8,7 @@ generations to confirm that the single-generation DAP values reported in the
 main paper are not driven by sampling noise.
 
 Inputs use ``data/ExpertQA/expertqa_flat.parquet`` and the same evidence
-selection that ``run_expertqa_roca_ollama.py`` uses, so the queries are
+selection that ``run_expertqa_countermem_ollama.py`` uses, so the queries are
 directly comparable to the existing ExpertQA results.
 
 Output:
@@ -40,7 +40,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 load_dotenv(REPO / ".env")
 
-from src.roca.metrics import semantic_similarity  # noqa: E402
+from src.countermem.metrics import semantic_similarity  # noqa: E402
 
 ANTHROPIC_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 
@@ -77,7 +77,7 @@ def claude_haiku(prompt: str, *, temperature: float = 0.7, max_tokens: int = 256
 
 
 def choose_evidences(claims_json: str, max_evidence: int = 4) -> List[str]:
-    """Same selection as run_expertqa_roca_ollama.py for direct comparability."""
+    """Same selection as run_expertqa_countermem_ollama.py for direct comparability."""
     claims = json.loads(claims_json) if isinstance(claims_json, str) else claims_json
     evidences: List[str] = []
     for c in claims:

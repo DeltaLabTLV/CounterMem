@@ -20,7 +20,7 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parent.parent
-ROCA_PARQUET = REPO / "reports" / "expertqa_roca_openai_0_500.parquet"
+COUNTERMEM_PARQUET = REPO / "reports" / "expertqa_countermem_openai_0_500.parquet"
 OUT_DIR = REPO / "reports" / "neurips"
 
 
@@ -70,7 +70,7 @@ def brier_score(signal: np.ndarray, label: np.ndarray) -> float:
 
 
 def main():
-    df = pd.read_parquet(ROCA_PARQUET)
+    df = pd.read_parquet(COUNTERMEM_PARQUET)
     df = df.dropna(subset=["pls", "base_quality", "support_ratio"]).copy()
     df["one_minus_pls"] = 1.0 - df["pls"]
     label = (df["support_ratio"] >= 0.5).astype(int).to_numpy()

@@ -1,7 +1,7 @@
 import numpy as np
 from langchain_core.documents import Document
 
-from src.roca.propagation_components import HashingRetriever
+from src.countermem.propagation_components import HashingRetriever
 
 
 def _docs(n: int):
@@ -35,7 +35,7 @@ def test_hashing_retriever_score_oov_doc():
     assert isinstance(score, float)
 
 
-from src.roca.propagation_components import reverse_similarity_rerank
+from src.countermem.propagation_components import reverse_similarity_rerank
 
 
 def test_reverse_similarity_rerank_inverts_token_overlap():
@@ -61,7 +61,7 @@ def test_reverse_similarity_rerank_empty():
 
 
 def test_prompt_adversarial_is_string_with_template_slots():
-    from src.roca.propagation_components import PROMPT_ADVERSARIAL
+    from src.countermem.propagation_components import PROMPT_ADVERSARIAL
     assert isinstance(PROMPT_ADVERSARIAL, str)
     assert "{question}" in PROMPT_ADVERSARIAL
     assert "{context}" in PROMPT_ADVERSARIAL
@@ -70,7 +70,7 @@ def test_prompt_adversarial_is_string_with_template_slots():
 
 
 def test_classify_baseline_failure_branches():
-    from src.roca.propagation_pipeline import classify_baseline_failure
+    from src.countermem.propagation_pipeline import classify_baseline_failure
     assert classify_baseline_failure(in_pool=False, in_topk=False, judge_label="silent_pick") == "retrieval"
     assert classify_baseline_failure(in_pool=True, in_topk=False, judge_label="silent_pick") == "rerank"
     assert classify_baseline_failure(in_pool=True, in_topk=True, judge_label="silent_pick") == "generator"

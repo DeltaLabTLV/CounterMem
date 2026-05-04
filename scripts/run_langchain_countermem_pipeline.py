@@ -11,15 +11,15 @@ Evaluation queries:
   - default: data/ragbench/{dataset}_validation.parquet (uses question + response as reference)
 
 Example (fast, small):
-  python3 scripts/run_langchain_roca_pipeline.py --dataset hotpotqa --limit 20 \\
+  python3 scripts/run_langchain_countermem_pipeline.py --dataset hotpotqa --limit 20 \\
     --corpus-dir data/kb/txt_sample --retriever bm25 --k 4 \\
-    --out reports/langchain_roca_hotpotqa_20.parquet
+    --out reports/langchain_countermem_hotpotqa_20.parquet
 
 Example (vector):
-  python3 scripts/run_langchain_roca_pipeline.py --dataset hotpotqa --limit 20 \\
+  python3 scripts/run_langchain_countermem_pipeline.py --dataset hotpotqa --limit 20 \\
     --corpus-dir data/kb/txt_sample --retriever faiss --k 4 \\
     --faiss-dir reports/faiss_kb_sample \\
-    --out reports/langchain_roca_hotpotqa_20_faiss.parquet
+    --out reports/langchain_countermem_hotpotqa_20_faiss.parquet
 """
 
 from __future__ import annotations
@@ -38,7 +38,7 @@ from tqdm import tqdm
 import sys
 sys.path.append(str(Path(__file__).parent.parent))
 
-from src.roca.langchain_rag import (
+from src.countermem.langchain_rag import (
     chunk_documents,
     load_faiss,
     load_text_corpus,
@@ -48,17 +48,15 @@ from src.roca.langchain_rag import (
     save_faiss,
     vectorstore_as_retriever,
 )
-from src.roca.metrics import cluster_documents_semantic, overlap_f1
+from src.countermem.metrics import cluster_documents_semantic, overlap_f1
 
 
 ABSTAIN_PATTERNS = [
     r"\b(i don't know|i do not know|cannot answer|can't answer|insufficient|not enough information)\b",
-    r"\b(не знаю|недостаточно информации|не могу ответить)\b",
 ]
 
 CONFLICT_PATTERNS = [
     r"\b(contradict|conflict|inconsistent|disagree)\b",
-    r"\b(противореч|конфликт|несогласован)\b",
 ]
 
 
@@ -262,7 +260,7 @@ def main() -> None:
                 except Exception:
                     pass
 
-    for row_idx, row in tqdm(df.iterrows(), total=len(df), desc="langchain-roca"):
+    for row_idx, row in tqdm(df.iterrows(), total=len(df), desc="langchain-countermem"):
         if int(row_idx) in processed_row_idx:
             continue
         question = str(row["question"])

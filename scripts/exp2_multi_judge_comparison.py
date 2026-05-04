@@ -16,7 +16,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 REPO = Path(__file__).resolve().parent.parent
-ROCA_PARQUET = REPO / "reports" / "expertqa_roca_openai_0_500.parquet"
+COUNTERMEM_PARQUET = REPO / "reports" / "expertqa_countermem_openai_0_500.parquet"
 RAGAS_GPT4OMINI = REPO / "reports" / "ragas_expertqa_200.parquet"
 RAGAS_CLAUDE = REPO / "reports" / "neurips" / "ragas_expertqa_200_claude_sonnet.parquet"
 OUT_DIR = REPO / "reports" / "neurips"
@@ -50,9 +50,9 @@ def bootstrap_delta(oof_a, oof_b, y, *, metric="roc", n_iter=2000, seed=42):
     return float(deltas.mean()), float(np.quantile(deltas, 0.025)), float(np.quantile(deltas, 0.975)), float((deltas <= 0).mean())
 
 
-def run_one_judge(roca: pd.DataFrame, ragas: pd.DataFrame, judge_name: str) -> dict:
+def run_one_judge(countermem: pd.DataFrame, ragas: pd.DataFrame, judge_name: str) -> dict:
     merged = pd.merge(
-        roca[["question", "model", "support_ratio", "base_quality", "pls"]],
+        countermem[["question", "model", "support_ratio", "base_quality", "pls"]],
         ragas[["question", "model", "ragas_faithfulness", "ragas_context_precision"]],
         on=["question", "model"], how="inner",
     )
@@ -116,12 +116,12 @@ def run_one_judge(roca: pd.DataFrame, ragas: pd.DataFrame, judge_name: str) -> d
 
 
 def main():
-    roca = pd.read_parquet(ROCA_PARQUET)
+    countermem = pd.read_parquet(COUNTERMEM_PARQUET)
     ragas_gpt = pd.read_parquet(RAGAS_GPT4OMINI)
     ragas_claude = pd.read_parquet(RAGAS_CLAUDE)
 
-    res_gpt = run_one_judge(roca, ragas_gpt, "GPT-4o-mini")
-    res_claude = run_one_judge(roca, ragas_claude, "Claude-Sonnet-4.6")
+    res_gpt = run_one_judge(countermem, ragas_gpt, "GPT-4o-mini")
+    res_claude = run_one_judge(countermem, ragas_claude, "Claude-Sonnet-4.6")
 
     # Combined LaTeX
     OUT_DIR.mkdir(parents=True, exist_ok=True)

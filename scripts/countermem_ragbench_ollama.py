@@ -12,11 +12,11 @@ Metrics per example:
   - attrib_reliability: (1 - pls + avg_rss + nr) / 3
 
 Usage:
-  python3 scripts/roca_ragbench_ollama.py \
+  python3 scripts/countermem_ragbench_ollama.py \
     --data data/ragbench/ragbench_all.parquet \
     --config techqa --split test --limit 10 \
     --use-semantic \
-    --out reports/roca_techqa_test_semantic.parquet
+    --out reports/countermem_techqa_test_semantic.parquet
 """
 
 from __future__ import annotations
@@ -33,20 +33,20 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-# Загрузить переменные окружения из .env файла
-# Ищет .env в корне проекта (на уровень выше scripts/)
+# Load environment variables from .env
+# Looks for .env at the repo root (one level above scripts/)
 env_path = Path(__file__).parent.parent / ".env"
 if env_path.exists():
     load_dotenv(env_path)
-    print(f"✓ Загружен .env файл из {env_path}", file=sys.stderr)
+    print(f"Loaded .env from {env_path}", file=sys.stderr)
 else:
-    # Попробовать загрузить из текущей директории
+    # Fall back to the current working directory
     load_dotenv()
 
 # Import our new rigorous metrics
 # Ensure src is in path
 sys.path.append(str(Path(__file__).parent.parent))
-from src.roca.metrics import (
+from src.countermem.metrics import (
     semantic_similarity, 
     cluster_documents_semantic, 
     overlap_f1, 
@@ -211,7 +211,7 @@ def main() -> None:
     parser.add_argument("--split", type=str, default=None, help="Filter by split.")
     parser.add_argument("--limit", type=int, default=10, help="Max rows to evaluate.")
     parser.add_argument("--max-docs", type=int, default=5, help="Max documents per query.")
-    parser.add_argument("--out", type=Path, default=Path("reports/roca_eval.parquet"))
+    parser.add_argument("--out", type=Path, default=Path("reports/countermem_eval.parquet"))
     parser.add_argument("--use-semantic", action="store_true", help="Use SBERT and Cross-Encoders (Slow but Accurate).")
     parser.add_argument(
         "--base-url",

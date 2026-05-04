@@ -25,11 +25,11 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 load_dotenv(REPO / ".env")
 
-from src.roca.langchain_rag import load_faiss, chunk_documents  # noqa: E402
-from src.roca.propagation_components import (  # noqa: E402
+from src.countermem.langchain_rag import load_faiss, chunk_documents  # noqa: E402
+from src.countermem.propagation_components import (  # noqa: E402
     HashingRetriever, PROMPT_ADVERSARIAL, reverse_similarity_rerank,
 )
-from src.roca.propagation_pipeline import (  # noqa: E402
+from src.countermem.propagation_pipeline import (  # noqa: E402
     PipelineConfig, classify_baseline_failure, run_pipeline_with_config,
 )
 

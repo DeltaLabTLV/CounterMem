@@ -16,7 +16,7 @@ from pathlib import Path
 import pandas as pd
 
 REPO = Path(__file__).resolve().parent.parent
-ROCA_PARQUET = REPO / "reports" / "expertqa_roca_openai_0_500.parquet"
+COUNTERMEM_PARQUET = REPO / "reports" / "expertqa_countermem_openai_0_500.parquet"
 RAGAS_CLAUDE = REPO / "reports" / "neurips" / "ragas_expertqa_200_claude_sonnet.parquet"
 OUT_DIR = REPO / "reports" / "neurips"
 
@@ -27,12 +27,12 @@ def shorten(s, n=200):
 
 
 def main():
-    roca = pd.read_parquet(ROCA_PARQUET)
+    countermem = pd.read_parquet(COUNTERMEM_PARQUET)
     ragas = pd.read_parquet(RAGAS_CLAUDE)
 
     # Merge
     df = pd.merge(
-        roca, ragas[["question", "model", "ragas_faithfulness", "ragas_context_precision"]],
+        countermem, ragas[["question", "model", "ragas_faithfulness", "ragas_context_precision"]],
         on=["question", "model"], how="inner",
     ).dropna(subset=["ragas_faithfulness", "ragas_context_precision"]).reset_index(drop=True)
     df["one_minus_pls"] = 1.0 - df["pls"]

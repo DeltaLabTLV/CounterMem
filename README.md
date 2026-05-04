@@ -5,8 +5,6 @@ Anonymous code release for the NeurIPS 2026 submission:
 > **CounterMem: Counterfactual Evaluation of Non-Parametric Memory Use in
 > Retrieval-Augmented Generation**
 
-The paper PDF is in [paper/CounterMem.pdf](paper/CounterMem.pdf).
-
 ## What the paper is about
 
 RAG evaluation usually scores a single observed trace — the query, the
@@ -44,8 +42,6 @@ scripts/          experiment drivers, table/figure exporters, judges,
                   baseline implementations (RAGAS, RAGChecker)
 tools/            annotation UIs and the cached Anthropic chat helper
 tests/            unit tests for propagation analysis and components
-paper/            CounterMem.pdf plus the LaTeX sources (sections,
-                  tables, figures, references.bib)
 requirements.txt  Python dependencies
 ```
 

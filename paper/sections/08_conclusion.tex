@@ -1,8 +1,0 @@
-\section{Conclusion}
-\label{sec:conclusion}
-
-For RAG systems that promise to answer from retrieved evidence, observational diagnostics ask the wrong question. Whether an answer is consistent with the realized context tells us nothing about whether the system would still produce that answer if the evidence were removed, updated, or contradicted. \countermem{} operationalizes the counterfactual: it intervenes on the retrieved state, regenerates with the same generator and prompt, and measures the behavioral transition.
-
-The protocol exposes failures invisible to aggregate scoring. On RAGBench's $27$-configuration sweep, same-dataset matched-faithfulness pairs differ by up to $0.31$ in update following and $0.29$ in conflict acknowledgment ($n{=}31$ matched-faith pairs). On six datasets, $38.5\%$ [$34.2, 43.0$] of RAGChecker-approved answers silently ignore a coherent retrieved update and $55.4\%$ [$50.9, 59.9$] miss a coherent contradiction (Wilson $95\%$ CIs, $n{=}462$). The same intervention trace localizes the pipeline stage to repair, and on engineered bottlenecks the matched single-stage repair beats wrong-stage repairs by $0.37$--$0.54$ reactive rate---at no additional LLM-call cost beyond the behavioral test.
-
-Each \countermem{} signal targets one clause of the evidence-bound criteria, and the protocol reports the profile across them. This lets practitioners select, debug, and certify RAG configurations against requirements that aggregate evaluators cannot enforce alone.

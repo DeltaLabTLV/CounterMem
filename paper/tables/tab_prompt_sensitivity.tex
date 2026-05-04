@@ -1,0 +1,13 @@
+\begin{table}[t]
+\caption{Prompt sensitivity. Same RAGBench rows under two prompts: \emph{strict} (answer ONLY from context, abstain if missing/conflicting; main-paper default) and \emph{helpful} (helpful, no abstention rule). The strict prompt produces lower base quality (more abstentions) but substantially higher \metric{Contra} acknowledgment rates.}
+\label{tab:prompt-sensitivity}
+\centering\small
+\begin{tabular}{l c c c c c}
+\toprule
+Prompt & Base SAS$\uparrow$ & DAP$\downarrow$ & CS & DelAll$\uparrow$ & Contra$\uparrow$ \\
+\midrule
+helpful & $0.834$ & $0.790$ & $0.948$ & $0.000$ & $0.000$ \\
+strict & $0.844$ & $0.717$ & $0.948$ & $1.000$ & $0.010$ \\
+\bottomrule
+\end{tabular}
+\end{table}

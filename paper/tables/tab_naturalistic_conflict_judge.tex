@@ -1,0 +1,13 @@
+\begin{table}[t]
+\caption{Naturalistic conflict on DelucionQA (low-adherence subset, $n{=}100$), classified by a Claude-Sonnet conflict judge applied to the same model outputs in two conditions: full retrieved context (\emph{base}) and one-side context removal (\emph{half-removed}). Silent-pick is rare in the baseline but becomes the dominant non-abstain failure mode under the intervention.}
+\label{tab:naturalistic-conflict-judge}
+\centering\small
+\begin{tabular}{l c c c c}
+\toprule
+Condition & Silent-pick$\downarrow$ & Conflict-ack.$\uparrow$ & Abstain & Confident-match \\
+\midrule
+Base (full context) & $0.04$ & $0.00$ & $0.15$ & $0.76$ \\
+Half-removed (intervention) & $0.24$ & $0.00$ & $0.24$ & $0.51$ \\
+\bottomrule
+\end{tabular}
+\end{table}

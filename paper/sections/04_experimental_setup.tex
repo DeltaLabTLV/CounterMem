@@ -1,0 +1,35 @@
+\section{Experimental Setup}
+\label{sec:experiments}
+
+\paragraph{Datasets.}
+We evaluate on RAGBench's HotpotQA, TechQA, and PubMedQA splits \citep{friel2024ragbench}, ExpertQA \citep{malaviya2024expertqa}, and the DelucionQA conflict subset \citep{sadat2023delucionqa}; per-dataset roles and sizes appear in Table~\ref{tab:dataset-summary}. We run two settings: \emph{benchmark-conditioned} uses dataset-provided contexts and intervenes post-retrieval, isolating generator-side memory use; \emph{end-to-end} builds sparse BM25, dense, and hybrid retrievers with $k\in\{2,4,8\}$, so ranking disagreements between metrics are attributable to the metric rather than the system.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llll}
+\toprule
+Dataset & Setting & Primary use & Size \\
+\midrule
+RAGBench-HotpotQA & Passage RAG & Judge comparison; metric disagreement & 424 / 150 per sweep cell \\
+RAGBench-TechQA & Passage RAG & Metric disagreement; redundancy & 304 / 150 per sweep cell \\
+RAGBench-PubMedQA & Passage RAG & Metric disagreement; redundancy & 500 / 150 per sweep cell \\
+ExpertQA & Attributed QA & Human-support validation & 500 full / 200 GPT / 187 Claude \\
+DelucionQA conflict subset & Passage RAG & Natural conflicts & 100 \\
+\bottomrule
+\end{tabular}
+}
+\caption{Datasets and roles in the evaluation.}
+\label{tab:dataset-summary}
+\end{table}
+
+\paragraph{Generators and prompt.}
+Main generators: \textsc{Qwen3-8B} (large open-weight sweeps) and \textsc{Claude-4.5-Haiku} (matched subsets and end-to-end). Decoding is deterministic where supported; for API backends we use one generation per condition and quantify sampling sensitivity in Appendix~\ref{app:supporting-probes}. All runs share a grounded QA prompt: answer from the provided context, abstain when evidence is insufficient, mention conflicts when sources disagree. Interventions leave the instruction unchanged and modify only the retrieved context.
+
+\paragraph{Interventions and baselines.}
+We instantiate the families from Section~\ref{sec:method}---Delete-All, semantic evidence-unit deletion, distractor addition, update replacement, contradiction replacement---using complete-linkage HAC with threshold $\tau=0.6$ for clusters; appendix ablations compare alternative clustering and deletion policies \citep{roy2025ragonite}. Observational baselines: RAGBench judge scores \citep{friel2024ragbench}, RAGAS faithfulness and context precision \citep{es2023ragas}, RAGChecker on the stage-diagnosis fixture \citep{ru2024ragchecker}, reference-based answer quality where applicable, and Recall@$k$.
+
+\paragraph{Validation, audit, and cost.}
+\label{sec:human-audit}
+ExpertQA human-support labels provide a human-grounded reliability check (Appendix~\ref{app:ensemble}); we report ROC-AUC, PR-AUC, Spearman correlation, and $95\%$ paired-bootstrap CIs over per-query pairs. A stratified audit covers Delete-All outputs, cluster knockouts, updates, and contradictions for intervention validity and detector reliability; sensitivity to clustering threshold, similarity function, prompt style, and sampling is reported in Appendix~\ref{app:supporting-probes}. \countermem{} adds $m+4$ extra generations per query for $m$ clusters; we use a staged policy (Delete-All triage $\to$ cluster knockouts on flagged queries $\to$ update/contradiction probes where contractually required), with the per-condition cost numbers reported in Appendix~\ref{app:ensemble}.

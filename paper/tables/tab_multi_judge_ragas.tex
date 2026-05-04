@@ -1,0 +1,24 @@
+\begin{table}[t]
+\caption{Multi-judge comparison on the ExpertQA matched subset. The apparent advantage of $1-\mathrm{DAP}$ over RAGAS depends on the RAGAS judge: $1-\mathrm{DAP}$ outperforms GPT-4o-mini RAGAS, while Claude-Sonnet RAGAS is stronger and exceeds $1-\mathrm{DAP}$. This supports a narrower claim: $1-\mathrm{DAP}$ is a competitive judge-free behavioral signal, not a universal replacement for strong judge-based faithfulness.}
+\label{tab:multi-judge-ragas}
+\centering\small
+\begin{tabular}{l c c c c}
+\toprule
+& \multicolumn{2}{c}{GPT-4o-mini judge} & \multicolumn{2}{c}{Claude-Sonnet-4.6 judge} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Features & ROC-AUC & PR-AUC & ROC-AUC & PR-AUC \\
+\midrule
+RAGAS-faith & $0.462$ & $0.615$ & $0.626$ & $0.749$ \\
+RAGAS-cp & $0.483$ & $0.629$ & $0.569$ & $0.697$ \\
+RAGAS combined & $0.464$ & $0.624$ & $0.610$ & $0.763$ \\
+1-DAP & $0.563$ & $0.684$ & $0.552$ & $0.678$ \\
+RAGAS+1-DAP & $0.579$ & $0.702$ & $0.624$ & $0.767$ \\
+BaseQuality & $0.629$ & $0.792$ & $0.637$ & $0.797$ \\
+RAGAS+Base+1-DAP & $0.625$ & $0.769$ & $0.633$ & $0.783$ \\
+\midrule
+\multicolumn{5}{l}{\emph{Bootstrap $\Delta$ROC-AUC, 1-DAP vs RAGAS combined}} \\
+GPT-4o-mini$^{*}$ & \multicolumn{4}{c}{$+0.098$ $[-0.001, +0.197]$, $p=0.026$} \\
+Claude-Sonnet-4.6 & \multicolumn{4}{c}{$-0.059$ $[-0.135, +0.021]$, $p=0.934$} \\
+\bottomrule
+\end{tabular}
+\end{table}

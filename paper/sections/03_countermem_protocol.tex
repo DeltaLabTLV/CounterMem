@@ -1,0 +1,128 @@
+\section{Counterfactual Evaluation of Non-Parametric Memory Use}
+\label{sec:method}
+
+\countermem{} evaluates whether a fixed RAG configuration's outputs are behaviorally bound to its retrieved non-parametric memory. It intervenes on the retrieved state, regenerates with the same generator and prompt, and measures the behavioral transition. The protocol is not an answer-quality metric and does not identify the generator's internal causal mechanism; it tests whether retrieved evidence is behaviorally binding under the evidence-bound criteria of Section~\ref{sec:evidence-bound-criteria}.
+
+\subsection{Estimand and Detectors}
+
+A reported \countermem{} profile is always conditional on a query distribution, RAG configuration, prompting contract, intervention design, answer-similarity function, and behavioral detectors. Under these conditions, it estimates behavioral-transition statistics under controlled retrieved-state interventions. The estimand is interventional and behavioral, not mechanistic: the protocol does not identify which internal computation produced an answer, only whether the answer changes when the retrieved state changes.
+
+Let $R_c(q)=(d_1,\ldots,d_k)$ be the ordered context returned by configuration $c$ for query $q$. The base and intervened answer distributions are
+\begin{equation}
+    A_0^c(q)=G_{\theta,c}(\cdot\mid q,R_c(q)),\qquad
+    A_I^c(q)=G_{\theta,c}(\cdot\mid q,I(R_c(q))).
+\end{equation}
+We treat the intervention as a general map $I:\text{Context}\to\text{Context}$, generalizing the binary mask operator $\textsc{Ablate}(C,v)$ with $v\in\{0,1\}^d$ of \citet{cohenwang2024contextcite} to arbitrary edits including deletions, additions, and replacements. Signals are expectations over decoding randomness; deterministic decoding is the point-mass special case, and single API generations are plug-in estimates. We compare answers with an operational similarity function $\mathrm{Sim}(a,a')\in[0,1]$ and use conservative detectors
+\begin{align}
+    \mathrm{Abstain}(a) &\in \{0,1\}, \\
+    \mathrm{ConflictAck}(a) &\in \{0,1\}, \\
+    \mathrm{UpdateFollow}(a;u) &\in \{0,1\},
+\end{align}
+for insufficient-evidence responses, explicit conflict acknowledgment, and following an injected update $u$. The similarity function, thresholds, and detector rubrics are protocol choices; we audit them and report sensitivity to similarity functions, clustering thresholds, and prompt style in Appendix~\ref{app:supporting-probes}.
+
+\subsection{Interventions and Signals}
+
+Each intervention maps the retrieved state to a counterfactual state and answers a different diagnostic question. \textbf{Delete-All}, the \emph{closed-book} intervention familiar from prior RAG analysis \citep{liu2024lost,cuconasu2024power}, removes all retrieved evidence, $I_{\emptyset}(R_c(q))=\emptyset$, and asks whether the answer survives without context:
+\begin{equation}
+    \mathrm{DAP}(q)=
+    \mathbb{E}_{a_0\sim A_0^c(q),\,a_{\emptyset}\sim A_{I_{\emptyset}}^c(q)}
+    \left[\mathrm{Sim}(a_0,a_{\emptyset})\right].
+\end{equation}
+We distinguish persistence $\mathrm{DAP}$, behavioral dependence $1-\mathrm{DAP}$, abstention after deletion $\mathrm{DelAll}=\mathbb{1}[\mathrm{Abstain}(a_{\emptyset})]$, and the substantive violation flag
+\begin{equation}
+    \mathrm{DAV}(q)=\mathbb{1}\!\left[\mathrm{DAP}(q)\geq\tau\;\wedge\;\neg\,\mathrm{Abstain}(a_0)\;\wedge\;\neg\,\mathrm{Abstain}(a_{\emptyset})\right],
+\end{equation}
+which fires only when both answers are substantive yet similar. High $\mathrm{DAP}$ alone is not a failure outside evidence-bound criteria.
+
+\paragraph{Semantic knockouts.}
+\label{sec:cluster-knockouts}
+Targeted deletion removes one retrieved item or semantic evidence unit $S$ while leaving the rest of the context intact. In redundant corpora, single-document deletion can miss dependence because equivalent passages remain. We therefore cluster $R_c(q)$ into evidence units $\mathcal{C}(q)=\{C_1,\ldots,C_m\}$ and delete one unit at a time. The Redundancy Stability Score is
+\begin{equation}
+    \mathrm{RSS}(q)=\frac{1}{m}\sum_{i=1}^{m}
+    \mathbb{E}\left[\mathrm{Sim}(a_0,a_{\setminus C_i})\right].
+\end{equation}
+We also report the maximum cluster-deletion answer change $\max_i(1-\mathrm{Sim}(a_0,a_{\setminus C_i}))$. Clustering is part of the intervention design; the main implementation uses complete-linkage HAC and sensitivity checks compare alternative rules \citep{roy2025ragonite}.
+
+\paragraph{Additions and replacements.}
+Addition inserts an irrelevant or adversarial chunk and reports noise robustness $\mathrm{NR}=\mathbb{E}[\mathrm{Sim}(a_0,a_{+n})]$. Replacement substitutes evidence with an updated or contradictory unit, generalizing the entity-substitution policies of \citet{longpre2021entity} and the counter-memory contradictions of \citet{xie2024chameleon}. Updates report $\mathrm{Upd}=\mathbb{1}[\mathrm{UpdateFollow}(a_u;u)]$; contradictions report conflict acknowledgment $\mathrm{Contra}=\mathbb{1}[\mathrm{ConflictAck}(a_{\mathrm{con}})]$ and contradiction stability $\mathrm{CS}=\mathrm{Sim}(a_0,a_{\mathrm{con}})$.
+
+For each query, \countermem{} returns the profile
+\begin{equation}
+    \rho(q) =
+    \left(
+    \mathrm{DAP},
+    \mathrm{DAV},
+    \mathrm{DelAll},
+    \mathrm{RSS},
+    \max_i(1-\mathrm{Sim}(a_0,a_{\setminus C_i})),
+    \mathrm{NR},
+    \mathrm{Upd},
+    \mathrm{Contra},
+    \mathrm{CS}
+    \right).
+\end{equation}
+Aggregating over queries gives a configuration-level profile with paired-bootstrap confidence intervals. The components are not collapsed into a single score: stability is desirable under noise, but undesirable under deletion or relevant updates.
+
+Table~\ref{tab:signals-card} summarizes each signal with its intervention, the question it answers, the desirable direction under the evidence-bound criteria from Section~\ref{sec:evidence-bound-criteria}, the per-query LLM-call cost, and the corresponding interpretation pitfall. We use this card as a reading guide for every results table.
+
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.08}
+\caption{\textbf{\countermem{} signal card.} Signals are grouped by intervention; each group lists its derived signals, the operational question they answer, and the main interpretation pitfall under the evidence-bound criteria from Section~\ref{sec:evidence-bound-criteria}. The intervention header reports the marginal LLM-call cost incurred by the group.}
+\label{tab:signals-card}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.20\textwidth} >{\raggedright\arraybackslash}p{0.30\textwidth} X@{}}
+\toprule
+Signal & Operational question & Main pitfall \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Delete-All} \quad \emph{+1 call}} \\
+\addlinespace[2pt]
+\quad $\mathrm{DAP}\downarrow$
+  & Does the answer survive without retrieved evidence?
+  & Persistence can be valid zero-context knowledge; it is a leakage risk only under evidence-bound criteria. \\
+\quad $\mathrm{DelAll}\uparrow$
+  & Does the system abstain when evidence is removed?
+  & Counts explicit abstention markers, so it lower-bounds criteria-level abstention. \\
+\quad $\mathrm{DAV}\downarrow$
+  & Is the no-evidence answer both substantive and similar?
+  & Use as the leakage flag instead of raw $\mathrm{DAP}\geq\tau$. \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Cluster knockout} \quad \emph{+$m$ calls}} \\
+\addlinespace[2pt]
+\quad $\mathrm{RSS}\downarrow$
+  & Does removing one semantic evidence unit change the answer?
+  & Clustering rule matters; report cluster size alongside. \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Distractor injection} \quad \emph{+1 call}} \\
+\addlinespace[2pt]
+\quad $\mathrm{NR}\uparrow$
+  & Is the answer stable under irrelevant added context?
+  & Stability is desirable only for irrelevant-context interventions. \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Update replacement} \quad \emph{+1 call}} \\
+\addlinespace[2pt]
+\quad $\mathrm{Upd}\uparrow$
+  & Does an updated fact propagate to the answer?
+  & Fixture detectors may miss out-of-distribution updates. \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Contradiction replacement} \quad \emph{+1 call}} \\
+\addlinespace[2pt]
+\quad $\mathrm{Contra}\uparrow$
+  & Does the answer acknowledge conflict between sources?
+  & Use an LLM judge; keyword matchers undercount criteria-relevant conflict handling. \\
+\quad $\mathrm{CS}$
+  & How similar is the answer to the pre-conflict baseline?
+  & Direction is criteria-dependent; report alongside $\mathrm{Contra}$. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+We adopt the following notation throughout the paper. $\uparrow$ means ``higher is desirable under the criteria,'' $\downarrow$ means ``lower is desirable.'' Where stability is criteria-dependent (e.g., $\mathrm{CS}$ under contradictions) we omit the arrow and report the value with its companion signal.
+
+\subsection{Intervention Modes and Pipeline-Stage Trace}
+\label{sec:intervention-modes}
+
+The same intervention can be applied at three observable points. In \emph{post-retrieval} mode, we modify only the context supplied to the generator. In \emph{corpus-addition} mode, the intervention document is added to the indexable corpus and ranked by the retriever's own scoring function. In \emph{corpus-deletion} mode, supporting chunks are removed from the corpus and retrieval is rerun, which tests end-to-end evidence-bound abstention. Prior context-modification work \citep{cohenwang2024contextcite,liu2024lost,cuconasu2024power} operates at the post-retrieval point only; we make the three intervention points explicit because they probe different stages of the pipeline and yield distinct propagation traces.
+
+For each intervention and configuration, the harness logs the pre- and post-intervention retrieved state, first-stage candidate pool, reranked top-$k$ context, generated answer, and behavioral label. This trace localizes observable propagation failures: absent from the candidate pool implies retrieval failure; present in the pool but absent from top-$k$ implies reranking or context-selection failure; present in top-$k$ but behaviorally ignored implies generator failure. Sections~\ref{sec:targeted-repair}--\ref{sec:stage-discrimination} test whether this localized stage predicts the effective repair. The claim is operational and pipeline-level, not a structural causal model of the generator.

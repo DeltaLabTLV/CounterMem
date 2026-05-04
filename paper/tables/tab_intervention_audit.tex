@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{8pt}
+\renewcommand{\arraystretch}{1.10}
+\caption{\textbf{Intervention-validity audit.} Stratified sample of $n{=}50$ rows per intervention class, judged by Claude-Sonnet (a model stronger than the system under test). Validity is the fraction of intervention payloads judged well-formed. Headline behavioral numbers in Section~\ref{sec:coherent-rch} are computed over all interventions and are not pre-filtered for payload validity; the validity rate is reported as a quality floor.}
+\label{tab:intervention-audit}
+\begin{tabular}{l r r l}
+\toprule
+Probe & $n$ & Validity & Headline detector \\
+\midrule
+Base (no intervention)  & 50 & $100\%$           & LLM judge \\
+Delete-All              & 50 & $100\%$           & LLM judge \\
+Update injected         & 50 & $\phantom{0}96\%$ & content match \\
+Contradiction injected  & 50 & $\phantom{0}82\%$ & LLM judge \\
+\bottomrule
+\end{tabular}
+\end{table}

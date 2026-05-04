@@ -1,0 +1,16 @@
+\begin{table}[t]
+\caption{Repeated-generation sensitivity subset announced in Section~\ref{sec:experiments}. We sampled $n{=}49$ ExpertQA queries and called Claude-Haiku with temperature $0.7$ three independent times per condition. Per-query DAP estimates are stable across the three samples, and the dataset-level aggregate moves only marginally across reps, supporting the use of single-generation DAP estimates for the main results.}
+\label{tab:repeated-generation}
+\centering\small
+\begin{tabular}{l c}
+\toprule
+Quantity & Value \\
+\midrule
+Queries / repeats / temperature & $49$ / $3$ / $0.70$ \\
+Aggregate $\mathrm{DAP}$ across all reps & $0.619$ $[0.605, 0.631]$ \\
+Std of per-rep aggregate $\mathrm{DAP}$ & $0.0029$ \\
+Per-query $\mathrm{DAP}$ std (mean / median / P90) & $0.037$ / $0.035$ / $0.062$ \\
+Per-query $\mathrm{DAP}$ range max$-$min (mean / P90) & $0.071$ / $0.113$ \\
+\bottomrule
+\end{tabular}
+\end{table}

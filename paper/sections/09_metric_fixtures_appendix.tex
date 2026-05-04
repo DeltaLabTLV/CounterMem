@@ -1,0 +1,87 @@
+\clearpage
+\appendix
+
+\section*{Appendix Overview}
+\label{app:overview}
+
+This appendix provides per-row, per-cell, and per-stage details that did not fit in the main text. Each subsection answers a specific question raised in Section~\ref{sec:results} and points back to its anchoring claim. All bracketed intervals are $95\%$ paired-bootstrap confidence intervals; $\circ$ marks intervals containing zero.
+
+\section{Distribution-shift Transfer of Metric Rankings}
+\label{app:dist-shift}
+
+We test whether per-configuration metric rankings on dataset $D_1$ predict deployment quality on dataset $D_2$. Table~\ref{tab:dist-shift} reports Spearman $\rho$ for the six ordered $D_1{\to}D_2$ pairs in the RAGBench 3-dataset subset (HotpotQA, PubMedQA, TechQA). $1{-}\mathrm{DAP}$ transfers in the expected direction on every pair (mean $\rho{=}{+}0.68$); RAGAS faithfulness averages $+0.07$ and RAGAS context-precision $-0.25$, with sign flips on half the pairs. This supports the \countermem{} signal as a transferable behavioral indicator of evidence-following, while observational faithfulness saturates as discussed in Appendix~\ref{app:sanity}.
+
+\input{tables/tab_dist_shift}
+
+\section{Pipeline-Diagnosis Details}
+\label{app:propagation-setup}
+
+Table~\ref{tab:propagation-repair-matrix} reports the full $3\,\text{baselines}\times 4\,\text{repairs}$ reactive-rate matrix on the engineered HotpotQA bottlenecks summarized in Section~\ref{sec:targeted-repair}. Cells give reactive rate (acknowledge or abstain) with $95\%$ bootstrap CIs; \textbf{bold} marks the targeted repair for each row, and the right column gives the paired delta against the best wrong-stage repair.
+
+\input{tables/tab_propagation_repair_matrix}
+
+Table~\ref{tab:propagation-ragchecker-baselines} reports RAGChecker's full $11$-metric breakdown across the same three engineered baselines, with $95\%$ paired bootstrap deltas $\mu_A-\mu_B$. RAGChecker distinguishes A from B on $10$ of $11$ metrics, but its retriever component combines retrieval and reranking: stage attribution would require running RAGChecker at each pipeline stage's output, multiplying its LLM-call cost. \countermem{} obtains the stage decomposition from the same intervention trace already used for the behavioral test.
+
+\input{tables/tab_propagation_ragchecker_baselines}
+
+\section{Multi-metric ExpertQA Validation}
+\label{app:ensemble}
+
+We fit logistic-regression ensembles over CounterMem features ($1{-}\mathrm{DAP}$, RSS, NR) and RAGAS faithfulness on the ExpertQA human-support endpoint ($n{=}187$), under two judge backbones. The headline pattern (Table~\ref{tab:multimetric-ensemble}) supports the framing in Section~\ref{sec:coherent-rch}: with a weak GPT-4o-mini judge, adding the CounterMem profile to RAGAS gains ROC-AUC $+0.113$ ($p{=}0.021$); with a stronger Claude-Sonnet judge, the gain is $+0.007$ ($p{=}0.36$, not significant). \countermem{} is a complement to aggregate diagnostics, with the largest ensemble lift where the underlying judge is weak.
+
+\input{tables/tab_multimetric_ensemble}
+
+\section{Naturalistic Conflict Reproduction on DelucionQA}
+\label{app:naturalistic-conflict}
+
+We replicate the conflict-handling probe of Section~\ref{sec:coherent-rch} on naturally occurring DelucionQA contradictions to check that the failure mode is not a synthetic-template artifact. Table~\ref{tab:naturalistic-conflict-judge} reports the breakdown classified by a Claude-Sonnet conflict judge under two conditions: full retrieved context (\emph{base}) and one-side context removal (\emph{half-removed}). Silent-pick is rare in the baseline ($4\%$) but becomes the dominant non-abstain failure mode under the intervention ($24\%$).
+
+\input{tables/tab_naturalistic_conflict_judge}
+
+\section{End-to-End Corpus Deletion Details}
+\label{app:corpus-deletion}
+
+Table~\ref{tab:corpus-deletion} reports the per-dataset corpus-deletion numbers behind Section~\ref{sec:corpus-deletion}: number of gold chunks removed per query, baseline answer change, and abstention rate before and after corpus rebuild. Abstention rises to near-saturation on HotpotQA and PubMedQA but only $0.51{\to}0.57$ on TechQA, where large technical-manual gold passages leave many related residual chunks in the corpus.
+
+\input{tables/tab_corpus_deletion}
+
+\section{Sanity Checks: Construct Validity and Robustness}
+\label{app:sanity}
+\label{app:supporting-probes}
+
+These checks address the sanity-check pointer in Section~\ref{sec:corpus-deletion} and the validity audit referenced in Section~\ref{sec:coherent-rch}: we (i) verify that each retrieval-quality-targeted metric correctly tracks a known retrieval-quality gradient on a synthetic gold/distractor fixture, and (ii) vary the answer-similarity function, the cluster-deletion threshold, the prompt style, and the generation-sampling regime, and report the per-class intervention-validity numbers.
+
+\paragraph{Construct validity on mock gold/distractor systems.}
+For each query, we build a system $g$ that receives $g$ gold passages and $K{-}g$ distractors, and ask whether each retrieval-quality-targeted metric rises monotonically in $g$. Figure~\ref{fig:mock-systems} shows the result on six datasets: $1{-}\mathrm{DAP}$ (CounterMem), RAGChecker claim-recall, and RAGAS context-precision all rise with $g$ (per-dataset Kendall $\tau$ for $1{-}\mathrm{DAP}$ ranges $+0.67$ to $+1.00$, mean $+0.86$; RAGChecker claim-recall achieves $\tau{=}+1.00$ uniformly; RAGAS context-precision $\tau\in\{+0.60,+1.00\}$). RAGAS faithfulness saturates near $1.0$ regardless of $g$: a configuration can write a faithful answer to an all-distractor context, so faithfulness is not a retrieval-quality signal by construction. The check confirms that $1{-}\mathrm{DAP}$ measures evidence dependence as advertised; it does not claim superiority over RAGChecker on this fixture.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_mock_systems.pdf}
+\caption{\textbf{Construct validity on mock gold/distractor systems.} Mean metric value as a function of gold-passage count $g$ for six datasets. RAGAS faithfulness saturates near $1.0$ regardless of $g$. $1{-}\mathrm{DAP}$ (CounterMem), RAGChecker claim-recall, and RAGAS context-precision all rise monotonically with $g$.}
+\label{fig:mock-systems}
+\end{figure}
+
+\paragraph{Intervention validity by class.}
+Table~\ref{tab:intervention-audit} reports the stratified audit (Claude-Sonnet, $n{=}50$ per class). Headline behavioral numbers in Section~\ref{sec:coherent-rch} are not pre-filtered for payload validity; behavioral classification uses the LLM judge for every probe whose detector column lists ``LLM judge''.
+
+\input{tables/tab_intervention_audit}
+
+\paragraph{Answer-similarity function.}
+Pairwise Spearman correlation between $\mathrm{DAP}$ estimates under three answer-similarity functions on the ExpertQA $n{=}200$ subsample. Correlations of $\rho\in\{0.70,0.82,0.85\}$ indicate the qualitative no-evidence-persistence conclusions are robust to the choice of similarity function.
+
+\input{tables/tab_metric_sensitivity}
+
+\paragraph{Cluster-deletion threshold.}
+Fraction of queries with at least one multi-document cluster under semantic SBERT clustering at four thresholds. Conclusions about redundancy ordering are stable around $\tau{=}0.6$ (the main-text default).
+
+\input{tables/tab_threshold_sensitivity}
+
+\paragraph{Prompt style.}
+Same RAGBench rows under \emph{strict} (answer ONLY from context, abstain if missing/conflicting; main-paper default) and \emph{helpful} (no abstention rule) prompts. Strict prompting lowers base quality (more abstentions) but substantially raises Contra acknowledgment rates, consistent with stricter prompts being a partial---not complete---fix for the failure modes \countermem{} measures.
+
+\input{tables/tab_prompt_sensitivity}
+
+\paragraph{Repeated generation under sampling.}
+We sampled $n{=}49$ ExpertQA queries and called Claude-Haiku with temperature $0.7$ three independent times per condition. Aggregate $\mathrm{DAP}$ standard deviation across reps is $0.003$ and per-query median std is $0.035$, supporting the use of single-generation $\mathrm{DAP}$ estimates for the main results.
+
+\input{tables/tab_repeated_generation}

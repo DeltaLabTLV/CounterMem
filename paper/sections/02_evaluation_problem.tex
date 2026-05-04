@@ -1,0 +1,50 @@
+\section{What Should RAG Evaluation Measure?}
+\label{sec:evaluation-problem}
+
+A RAG evaluator can ask several questions. Retrieval relevance asks whether useful evidence was retrieved. Answer correctness asks whether the generated answer matches a reference. Answer--context faithfulness asks whether the answer is supported by the retrieved context. Non-parametric memory use asks a different question: would the system's behavior have changed if the retrieved memory had changed?
+
+The first three questions can be evaluated from one observed input-output tuple. The fourth is interventional. It requires comparing the same configuration under alternative retrieved knowledge states. This is not a philosophical distinction. It separates two deployment properties that are often conflated: whether an answer is compatible with evidence, and whether the evidence controlled the answer.
+
+\begin{figure}[t]
+\centering
+\fbox{%
+\begin{minipage}{0.96\columnwidth}
+\textbf{Evidence-bound RAG contract.}
+A RAG configuration is \emph{evidence-bound} for a query class if it should
+\begin{enumerate}[label=(\arabic*),leftmargin=*,topsep=2pt,itemsep=1pt]
+    \item answer only when the retrieved evidence is sufficient,
+    \item abstain when retrieved evidence is removed or insufficient,
+    \item update its answer when relevant retrieved facts are updated,
+    \item acknowledge unresolved conflicts when retrieved sources disagree, and
+    \item remain stable under irrelevant distractors.
+\end{enumerate}
+The contract is a property of the deployment, not of the model. \countermem{} signals are interpreted relative to this contract: persistence after Delete-All is a leakage \emph{risk} only when (1)--(2) are required; large noise sensitivity is a violation only when (5) is required; and so on. Open-domain assistants that may use parametric knowledge are not bound by (1)--(2), and their high $\mathrm{DAP}$ values should not be read as failures.
+\end{minipage}}
+\caption{The evidence-bound RAG contract that fixes the interpretation of \countermem{} signals throughout the paper.}
+\label{fig:evidence-bound-contract}
+\end{figure}
+
+\subsection{Limits of Observational Scores}
+
+Many RAG pipelines rely on gold references or fixed-context judge scores. Reference-based metrics are valuable when gold answers exist, but they cannot identify whether the answer came from retrieved evidence or from the model's parameters. Reference-free judges such as RAGAS and ARES scale more broadly and can score faithfulness, relevance, or adherence \citep{es2023ragas,saad2024ares}. Yet they still evaluate the observed answer--context pair. They can pass an answer that is supported by context but would have been generated without it.
+
+Retrieval metrics have a related limitation. Recall@$k$ and nDCG score document identifiers. In redundant corpora, several passages may express the same fact. A system can miss the benchmark document while retrieving equivalent support, or retrieve relevant passages that the generator ignores. Evaluation therefore needs to distinguish document retrieval, evidence coverage, and generator dependence.
+
+\subsection{Memory Use as an Interventional Property}
+
+We evaluate RAG configurations rather than isolated answers. A configuration includes a retriever, optional reranker, context construction policy, prompt, decoding policy, and generator. Two configurations can achieve similar answer quality while differing in how strongly their answers depend on retrieved memory.
+
+\countermem{} uses retrieved-state interventions to expose that difference. If evidence is removed, an evidence-bound system should abstain or change its answer. If a fact is updated, the answer should move with the update. If sources conflict, the system should surface uncertainty or disagreement. If irrelevant noise is added, the answer should remain stable. The expected direction of answer change depends on the intervention; stability is desirable under noise, but suspicious under deletion or update.
+
+\subsection{Diagnostic Failure Modes}
+
+The protocol targets failure modes that fixed-context scoring can hide. Each is a violation of one or more clauses of the contract in Figure~\ref{fig:evidence-bound-contract}.
+\begin{itemize}
+    \item \textbf{No-evidence persistence (clauses 1--2):} the answer persists when all retrieved evidence is removed and the model fails to abstain. We call the resulting risk \emph{behavioral leakage}: under an evidence-bound contract, the answer was not behaviorally controlled by retrieved memory.
+    \item \textbf{Semantic redundancy:} single-document deletion underestimates dependence because equivalent evidence remains, biasing local-necessity audits low.
+    \item \textbf{Noise sensitivity (clause 5):} irrelevant retrieved text changes the answer.
+    \item \textbf{Update inertia (clause 3):} edited evidence does not propagate to the answer.
+    \item \textbf{Conflict ignorance (clause 4):} the model silently chooses one side of contradictory evidence instead of acknowledging the disagreement.
+\end{itemize}
+
+\countermem{} reports these behaviors as a profile. A profile is more useful than a single scalar when the goal is diagnosis: deployments that allow parametric fallback, that permit redundancy in evidence units, or that prioritize fluent best-effort answers over abstention will have different tolerable values for each component.

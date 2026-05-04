@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\caption{\textbf{Stage diagnosis and targeted repair.} For each fixture we report the share of queries whose intervention trace localizes the failure to retrieval, reranking, generator, or that are already reactive (left block); the post-repair reactive rate under three single-stage repairs (middle block); and the targeted-repair improvement $\Delta$ with $95\%$ paired-bootstrap CIs (right column, $\ast$ marks CIs strictly above zero). Bold marks the trace-dominant stage and the matching diagonal repair. For the natural fixture, the repair block and $\Delta$ are computed on the generator-class subset ($n{=}46$) versus a naive pool/$k$ expansion baseline; for the engineered bottlenecks A/B/C, on all $n{=}100$ queries versus the best wrong-stage repair.}
+\label{tab:stage-diagnosis-summary}
+\begin{tabular}{l r r r r r r r r r}
+\toprule
+& & \multicolumn{4}{c}{Trace localization (\%)} & \multicolumn{3}{c}{Repair reactive rate} & \\
+\cmidrule(lr){3-6}\cmidrule(lr){7-9}
+Fixture & $n$ & Retr & Rerank & Gen & React & Retr swap & Rerank swap & Prompt & Targeted $\Delta$ [95\% CI] \\
+\midrule
+Natural HotpotQA       & 100 & 3            & 4            & 46           & 47           & 0.17 & 0.33 & \textbf{0.44} & $+0.37^{\ast}$ [$+0.22, +0.52$] \\
+A: retrieval-broken    & 100 & \textbf{66}  & 1            & 24           & 9            & \textbf{0.53} & 0.08 & 0.12 & $+0.40^{\ast}$ [$+0.29, +0.51$] \\
+B: rerank-broken       & 100 & 2            & \textbf{96}  & 0            & 2            & 0.00 & \textbf{0.56} & 0.02 & $+0.54^{\ast}$ [$+0.45, +0.63$] \\
+C: generator-broken    & 100 & 2            & 9            & \textbf{53}  & 36           & 0.45 & 0.47 & \textbf{0.63} & $+0.09$ [$-0.02, +0.19$] \\
+\bottomrule
+\end{tabular}
+\end{table}

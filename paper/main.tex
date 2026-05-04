@@ -1,0 +1,67 @@
+\documentclass{article}
+
+% NeurIPS 2026 Evaluations & Datasets track, double-blind submission style.
+\usepackage[eandd]{neurips_2026}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{nicefrac}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage[inline]{enumitem}
+
+\setlist[itemize]{leftmargin=*,topsep=2pt,itemsep=2pt}
+\setlist[enumerate]{leftmargin=*,topsep=2pt,itemsep=2pt}
+
+\newcommand{\metric}[1]{\textsc{#1}}
+\newcommand{\countermem}{\textsc{CounterMem}}
+% DAP: Delete-All Persistence. Symbol used to be PLS ("Parametric Leakage
+% Score"); the rename avoids overclaiming -- high DAP is only a leakage *risk*
+% under an evidence-bound RAG contract (see Introduction). The macro \pls is kept
+% as a backward-compatible alias so legacy fragments still compile.
+\newcommand{\dap}{\ifmmode\mathrm{DAP}\else\metric{DAP}\fi}
+\newcommand{\pls}{\dap}
+\newcommand{\rss}{\ifmmode\mathrm{RSS}\else\metric{RSS}\fi}
+% Compact 95% bootstrap CI displayed inline next to a point estimate.
+\newcommand{\smallci}[2]{{\scriptsize\,$[#1,\,#2]$}}
+
+\title{\countermem: Counterfactual Evaluation of Non-Parametric Memory Use in Retrieval-Augmented Generation}
+
+\author{Anonymous Authors \\
+Anonymous Institution \\
+\texttt{anonymous@example.com}}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+\input{sections/00_abstract}
+\end{abstract}
+
+\input{sections/01_introduction}
+\input{sections/02b_related_work}
+\input{sections/03_countermem_protocol}
+\input{sections/04_experimental_setup}
+\input{sections/05_results_chunk_rag}
+\input{sections/07_discussion}
+\input{sections/08_conclusion}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+
+\input{sections/09_metric_fixtures_appendix}
+
+\clearpage
+\input{checklist}
+
+\end{document}

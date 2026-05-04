@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering\small
+\caption{\textbf{Reactive-rate matrix: 3 broken baselines $\times$ 4 conditions on HotpotQA, $n=100$.} Cells show reactive rate (acknowledge or abstain) with 95\% bootstrap CI. \textbf{Bold} marks the targeted repair for each row. Right column reports paired bootstrap delta (targeted minus best wrong-stage repair).}
+\label{tab:propagation-repair-matrix}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c}
+\toprule
+Baseline & none (broken) & R\textsubscript{ret} & R\textsubscript{rer} & R\textsubscript{gen} & $\Delta$ targeted $-$ best wrong \\
+\midrule
+A: retrieval-broken & $0.07$ {\scriptsize $[0.02, 0.12]$} & \textbf{$0.53$ {\scriptsize $[0.43, 0.63]$}} & $0.08$ {\scriptsize $[0.03, 0.14]$} & $0.12$ {\scriptsize $[0.06, 0.19]$} & $+0.40$ {\scriptsize $[+0.29, +0.51]$} \\
+B: rerank-broken & $0.02$ {\scriptsize $[0.00, 0.05]$} & $0.00$ {\scriptsize $[0.00, 0.00]$} & \textbf{$0.56$ {\scriptsize $[0.47, 0.65]$}} & $0.02$ {\scriptsize $[0.00, 0.05]$} & $+0.54$ {\scriptsize $[+0.45, +0.63]$} \\
+C: generator-broken & $0.34$ {\scriptsize $[0.24, 0.44]$} & $0.45$ {\scriptsize $[0.36, 0.55]$} & $0.47$ {\scriptsize $[0.37, 0.56]$} & \textbf{$0.63$ {\scriptsize $[0.53, 0.72]$}} & $+0.09$ {\scriptsize $[-0.02, +0.19]$} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}

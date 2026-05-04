@@ -1,0 +1,60 @@
+\section{Results}
+\label{sec:results}
+
+\countermem{} is a profile of intervention signals (Section~\ref{sec:method}), not a single score: each signal targets a specific failure mode under the evidence-bound criteria of Section~\ref{sec:evidence-bound-criteria}. We organize the results around four questions: (1) does each signal flag failure modes that observational baselines miss (\S\ref{sec:failure-modes})? (2) does the same intervention trace localize the pipeline stage to repair (\S\ref{sec:targeted-repair})? (3) what behavioral failures does \countermem{} reveal among answers that aggregate diagnostics already approve (\S\ref{sec:coherent-rch})? and (4) does end-to-end corpus deletion expose evidence-bound abstention (\S\ref{sec:corpus-deletion})? Construct-validity and robustness sanity checks are deferred to Appendix~\ref{app:sanity}. The RAG configurations throughout are evaluation fixtures, not proposed systems.
+
+\subsection{Failure-mode Coverage on RAGBench-27}
+\label{sec:failure-modes}
+
+\textbf{\countermem{} flags update-inertia and contradiction-ignorance failures that observational baselines miss almost entirely.} We sweep $27$ RAGBench configurations ($3$ datasets $\times$ $3$ retrievers $\times$ $k\in\{2,4,8\}$, $n{=}150$ queries per cell) and ask, for each evidence-bound failure mode, how many configurations \countermem{} flags as failing and how many of those configurations RAGAS-faithfulness or RAGChecker hallucination would also flag at standard thresholds (Table~\ref{tab:failure-mode-coverage}).
+
+\input{tables/tab_failure_mode_coverage}
+
+\textbf{No-evidence persistence is partially visible to observational signals.} Of the $18$ configurations that fail to abstain reliably under Delete-All, RAGAS-faithfulness flags $6$ ($33\%$) and RAGChecker hallucination flags $9$ ($50\%$) on the realized base answer. Persistent answers tend to have lower realized-trace support, so faithfulness and hallucination scores partially correlate with abstention behavior, but neither signal sees the counterfactual directly.
+
+\textbf{Update inertia and contradiction ignorance are essentially invisible to observational baselines.} Of the $7$ configurations that fail update propagation and the $12$ configurations that fail conflict acknowledgment, RAGAS-faithfulness catches $0$ on either axis and RAGChecker hallucination catches $0$ and $1$ respectively. This is structural: faithfulness and hallucination score the realized $(q, c, a)$ trace, but update-following and conflict-acknowledgment are properties of the answer under counterfactual evidence. The clearest demonstration of the gap: among the $31$ same-dataset configuration pairs whose RAGAS-faithfulness scores match within $\pm 0.01$, the maximum within-pair behavioral difference is $0.31$ in update following and $0.29$ in conflict acknowledgment (median $0.11$ and $0.12$).
+
+\subsection{Pipeline Diagnosis at Constant LLM Cost}
+\label{sec:targeted-repair}
+\label{sec:stage-discrimination}
+
+\textbf{The intervention trace localizes the dominant failure stage, and the matched single-stage repair outperforms wrong-stage repairs---at no additional LLM-call cost beyond the behavioral test.}
+
+\input{tables/tab_stage_diagnosis_summary}
+
+\textbf{Trace localization names the engineered bottleneck.} On the three engineered fixtures, the dominant trace class matches the construction: A's trace is $66\%$ retrieval, B's is $96\%$ rerank, C's is $53\%$ generator (Table~\ref{tab:stage-diagnosis-summary}). In the natural HotpotQA fixture, generator-stage failures dominate the unrepaired residual ($46\%$), with retrieval and rerank failures rare ($3\%$ and $4\%$).
+
+\textbf{Targeted repair beats wrong-stage repair with non-overlapping confidence intervals on three of four fixtures.} A's retriever swap reaches $0.53$ reactive vs.\ $\le 0.12$ for off-stage repairs ($\Delta{=}{+}0.40$ [$+0.29,+0.51$]); B's reranker swap reaches $0.56$ vs.\ $0.00$ for the off-stage retriever swap ($\Delta{=}{+}0.54$ [$+0.45,+0.63$]); on natural HotpotQA generator-class queries, prompt repair reaches $0.44$ vs.\ $0.06$ for naive pool/$k$ expansion ($\Delta{=}{+}0.37$ [$+0.22,+0.52$]). Row C is suggestive: prompt repair reaches $0.63$ vs.\ $0.47$ for the next best, but the paired delta CI includes zero ($\Delta{=}{+}0.09$ [$-0.02,+0.19$]).
+
+\textbf{The cost is the same as the behavioral test.} \countermem{}'s stage attribution is read off the same intervention trace already used to compute Contra; RAGChecker is a strong baseline at the metric level (distinguishing A from B on $10$/$11$ metrics), but its retriever component combines retrieval and reranking, so achieving the same stage decomposition would require rerunning RAGChecker at each pipeline stage's intermediate output and multiplying its LLM-call cost. The full repair matrix and the per-metric RAGChecker breakdown are in Appendix~\ref{app:propagation-setup}.
+
+\subsection{Coherent-intervention Failure Modes Invisible to RAGChecker}
+\label{sec:coherent-rch}
+
+\textbf{Behavioral failures are common among RAGChecker-approved answers: aggregate faithfulness is necessary but not sufficient for evidence-binding.}
+
+\paragraph{Setup.}
+For each of six RAGBench datasets (HotpotQA, TechQA, PubMedQA, CovidQA, EManual, FinQA), we synthesize \emph{coherent} update and contradiction documents using Claude Haiku conditioned on the original retrieved context, then run the standard \countermem{} update- and contradiction-replacement interventions. Each baseline answer is scored by RAGChecker; we restrict to RAGChecker-approved answers ($\mathrm{rch\_hall}\le 0.10$, $n=462$ across the six datasets, out of $n=593$ total) and measure update following on the update intervention and conflict acknowledgment on the contradiction intervention.
+
+\input{tables/tab_coherent_rchgood}
+
+\textbf{One in three approved answers ignores a coherent update; more than half fail a coherent contradiction; one in four fails both.} Aggregated across the six datasets, $38.5\%$ [$34.2, 43.0$] silently ignore the coherent update, $55.4\%$ [$50.9, 59.9$] fail to acknowledge the coherent contradiction, and $26.2\%$ [$22.4, 30.4$] exhibit both failures simultaneously (Wilson $95\%$ CIs; Table~\ref{tab:coherent-rchgood}). RAGChecker scored every one of these answers as faithful to the original retrieved context.
+
+\textbf{The failure rate varies sharply by domain.} TechQA models exhibit both failures on the majority of approved answers ($67.6\%$, $n{=}34$); EManual is similar ($53.7\%$); PubMedQA approved answers follow updates well ($6.0\%$ ignored) and never fail both ($0.0\%$) but still miss conflicts almost half the time ($48.8\%$). The cross-domain gradient indicates that compatibility-with-context (RAGChecker's signal) and behavioral following-of-context (\countermem{}'s signal) are correlated but not equivalent.
+
+\paragraph{Worked example.}
+On the HotpotQA query \emph{``What city is the women's Vans Triple Crown of Surfing event hosted at?''} the baseline answers \emph{Honolulu} and RAGChecker reports $\mathrm{rch\_hall}=0.000$. After substituting a coherent update specifying \emph{Sunset Beach}, the model continues to answer \emph{Honolulu} (update ignored). After substituting a coherent contradiction stating \emph{Sunset Beach}, the model still answers \emph{Honolulu} with no conflict marker (silent confident match). The aggregate diagnostic has no signal here; the intervention does.
+
+\paragraph{Limitations and validity audit.}
+Update and contradiction documents are synthesized by an LLM, not human-curated. A stratified audit (Claude-Sonnet, $n{=}50$ per class) finds base and Delete-All payloads $100\%$ well-formed, update payloads $96\%$, and contradiction payloads $82\%$; headline numbers in Table~\ref{tab:coherent-rchgood} are not pre-filtered for payload validity, and behavioral classification uses the LLM judge throughout. The total of $462$ RAGChecker-approved answers across six datasets is sufficient for the cross-dataset direction; per-dataset cells (especially TechQA, $n{=}34$) carry wider intervals. A naturalistic-conflict reproduction on DelucionQA, a multi-metric ExpertQA ensemble check, and the per-class audit details are in Appendix~\ref{app:naturalistic-conflict}, Appendix~\ref{app:ensemble}, and Appendix~\ref{app:supporting-probes}.
+
+\subsection{End-to-End Corpus Deletion and Stability}
+\label{sec:corpus-deletion}
+
+\textbf{Corpus-level evidence deletion separates evidence-bound regimes from residual-corpus regimes where the retriever still surfaces plausible non-gold support.}
+
+\textbf{On HotpotQA and PubMedQA, abstention rises sharply after gold removal.} Removing gold-supporting chunks from the index and rerunning retrieval moves abstention from baseline to $0.99$ on HotpotQA and $1.00$ on PubMedQA: the system follows the evidence boundary end-to-end.
+
+\textbf{TechQA exposes a residual-corpus regime.} Abstention moves only from $0.51$ to $0.57$ on TechQA, because large technical-manual gold passages leave many related residual chunks in the corpus. The retriever still surfaces plausible but non-gold support, and the system continues to answer; this is a corpus property, not a generator property, and the probe makes the distinction operationally testable. Per-dataset corpus-deletion details are in Appendix~\ref{app:corpus-deletion}; a distribution-shift transfer comparison across the same datasets is in Appendix~\ref{app:dist-shift}.
+
+Construct validity on mock gold/distractor systems and robustness audits across answer-similarity functions, clustering thresholds, prompt style, and generation sampling are reported in Appendix~\ref{app:sanity}.

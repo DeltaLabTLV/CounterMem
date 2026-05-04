@@ -1,0 +1,23 @@
+\begin{table}[t]
+\caption{Score distributions of the RAGBench reference-free judges on the subsets used in Section~\ref{sec:failure-modes}. The relevance and utilization judges are reported on a fraction-of-context scale: their values are bounded by the proportion of the retrieved context that is relevant or used, so the per-dataset maximum is well below $1.0$ on extractive subsets (max $0.35$ for TechQA utilization). We therefore report continuous Spearman correlations in Appendix~\ref{app:diagnostic-flags} as the headline comparison and provide both absolute- and percentile-threshold partitions here for transparency.}
+\label{tab:ragbench-orientation-audit}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l l c c c c c c}
+\toprule
+ & & \multicolumn{3}{c}{Distribution} & \multicolumn{3}{c}{Fail rate ($<$ threshold)} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Dataset & Metric & median & P75 & max & $<0.5$ & $<\text{median}$ & $<\text{P25}$ \\
+\midrule
+TechQA & Adherence & $1.000$ & $1.000$ & $1.000$ & $44.7\%$ & $44.7\%$ & $0.0\%$ \\
+TechQA & Relevance & $0.045$ & $0.089$ & $0.347$ & $100.0\%$ & $50.0\%$ & $25.0\%$ \\
+TechQA & Utilization & $0.022$ & $0.047$ & $0.441$ & $100.0\%$ & $50.0\%$ & $25.0\%$ \\
+HotpotQA & Adherence & $1.000$ & $1.000$ & $1.000$ & $6.8\%$ & $6.8\%$ & $6.8\%$ \\
+HotpotQA & Relevance & $0.200$ & $0.268$ & $0.800$ & $96.9\%$ & $48.6\%$ & $24.3\%$ \\
+HotpotQA & Utilization & $0.143$ & $0.182$ & $0.667$ & $99.3\%$ & $49.3\%$ & $23.1\%$ \\
+PubMedQA & Adherence & $1.000$ & $1.000$ & $1.000$ & $29.2\%$ & $29.2\%$ & $0.0\%$ \\
+PubMedQA & Relevance & $0.417$ & $0.577$ & $1.000$ & $59.0\%$ & $48.6\%$ & $24.6\%$ \\
+PubMedQA & Utilization & $0.300$ & $0.444$ & $1.000$ & $78.8\%$ & $49.8\%$ & $22.4\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}

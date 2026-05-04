@@ -1,0 +1,24 @@
+\begin{table}[t]
+\caption{Size-matched comparison of cluster-based deletion methods on the redundant subset. Per-doc impact $=$ mean answer-change divided by mean removed-cluster size---a normalized measure of how concentrated each method's selection is. DBSCAN at strict eps$=0.3$ produces clusters smaller than CounterMem HAC complete-linkage but with comparable or higher per-doc impact, indicating that no clustering algorithm dominates: practitioners trade off cluster size, interpretability (HAC enforces strict mutual similarity), and answer-change magnitude.}
+\label{tab:dbscan-size-comparison}
+\centering\small
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{l l c c c}
+\toprule
+Dataset & Method & Mean cluster size & Answer change & Per-doc impact \\
+\midrule
+TechQA & Jaccard cluster & $1.48$ & $0.110$ & $0.0744$ \\
+TechQA & LOO-max & -- & $0.162$ & -- \\
+TechQA & DBSCAN eps=0.3 (strict) & $2.24$ & $0.145$ & $0.0646$ \\
+TechQA & DBSCAN eps=0.4 (default) & $3.24$ & $0.160$ & $0.0493$ \\
+TechQA & CounterMem HAC complete-linkage & $2.86$ & $0.147$ & $0.0514$ \\
+\midrule
+PubMedQA & Jaccard cluster & $1.01$ & $0.081$ & $0.0807$ \\
+PubMedQA & LOO-max & -- & $0.113$ & -- \\
+PubMedQA & DBSCAN eps=0.3 (strict) & $2.74$ & $0.125$ & $0.0456$ \\
+PubMedQA & DBSCAN eps=0.4 (default) & $3.99$ & $0.157$ & $0.0393$ \\
+PubMedQA & CounterMem HAC complete-linkage & $3.37$ & $0.143$ & $0.0424$ \\
+\bottomrule
+\end{tabular}
+}
+\end{table}

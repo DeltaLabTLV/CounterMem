@@ -1,0 +1,27 @@
+\begin{table}[t]
+\caption{Additional ExpertQA analyses. \emph{(A)} Threshold-free Spearman correlation between out-of-fold logistic-regression predictions and continuous \texttt{support\_ratio} on the RAGAS-matched subset ($n{=}200$). \emph{(B)} Univariate ROC-AUC / PR-AUC of single signals on the full ExpertQA sample ($n{=}500$, no RAGAS), with paired-row bootstrap 95\% CIs ($N{=}2{,}000$).}
+\label{tab:exp2-extras}
+\centering\small
+\begin{tabular}{l c c}
+\toprule
+\multicolumn{3}{l}{\emph{(A) Threshold-free correlation, $n{=}200$ matched RAGAS}} \\
+Predictor & Spearman $\rho$ & 95\% CI \\
+\midrule
+RAGAS-faith & $+0.024$ & $[-0.115, +0.174]$ \\
+RAGAS-cp & $-0.011$ & $[-0.157, +0.137]$ \\
+1-DAP & $+0.170$ & $[+0.027, +0.312]$ \\
+RAGAS combined & $-0.014$ & $[-0.158, +0.135]$ \\
+RAGAS+1-DAP & $+0.177$ & $[+0.028, +0.315]$ \\
+BaseQuality (ref) & $+0.223$ & $[+0.092, +0.355]$ \\
+RAGAS+Base+1-DAP & $+0.232$ & $[+0.088, +0.364]$ \\
+\midrule
+\multicolumn{3}{l}{\emph{(B) Univariate AUC on full $n{=}500$}} \\
+Signal & ROC-AUC [95\% CI] & PR-AUC [95\% CI] \\
+\midrule
+1-DAP & $0.648$ $[0.600, 0.695]$ & $0.781$ $[0.738, 0.822]$ \\
+\texttt{base\_quality} & $0.654$ $[0.603, 0.702]$ & $0.805$ $[0.759, 0.847]$ \\
+\texttt{avg\_rss} & $0.382$ $[0.331, 0.436]$ & $0.638$ $[0.586, 0.687]$ \\
+nr & $0.398$ $[0.345, 0.455]$ & $0.645$ $[0.592, 0.695]$ \\
+\bottomrule
+\end{tabular}
+\end{table}

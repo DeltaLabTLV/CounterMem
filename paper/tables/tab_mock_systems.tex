@@ -1,0 +1,37 @@
+\begin{table*}[t]
+\caption{Mock-system known-accuracy ranking on three RAGBench datasets. Each row is one mock system; the true retrieval quality of mock-system $g$ is $g/K$ ($K{=}8$) by construction. Per-cell means are computed over $50$ queries per dataset. The bottom panel reports Kendall $\tau$ between each metric's ranking of the $5$--$6$ mock systems and the known ranking. $1{-}\mathrm{DAP}$ recovers the true ranking with positive $\tau$ on every dataset; RAGAS-faithfulness is saturated and produces near-zero or negative $\tau$. RAGAS-context-precision (cp) reaches $\tau=+1.0$ trivially because the construction directly determines the fraction of relevant documents (cp here equals the ground-truth signal rather than estimating it).}
+\label{tab:mock-systems}
+\centering\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c c}
+\toprule
+Dataset & $g$ & $n$ & $1{-}\mathrm{DAP}$ & RAGAS-faith & RAGAS-cp & true quality $g/K$ \\
+\midrule
+HotpotQA & 0 & 50 & $0.118$ & $1.000$ & $0.000$ & $0.000$ \\
+HotpotQA & 1 & 50 & $0.208$ & $0.967$ & $0.080$ & $0.125$ \\
+HotpotQA & 2 & 50 & $0.241$ & $0.988$ & $0.157$ & $0.250$ \\
+HotpotQA & 3 & 49 & $0.280$ & $0.956$ & $0.221$ & $0.375$ \\
+HotpotQA & 4 & 49 & $0.298$ & $1.000$ & $0.288$ & $0.500$ \\
+\midrule
+PubMedQA & 0 & 50 & $0.140$ & $1.000$ & $0.000$ & $0.000$ \\
+PubMedQA & 1 & 50 & $0.122$ & $1.000$ & $0.094$ & $0.125$ \\
+PubMedQA & 2 & 50 & $0.130$ & $1.000$ & $0.177$ & $0.250$ \\
+PubMedQA & 3 & 50 & $0.141$ & $0.970$ & $0.183$ & $0.375$ \\
+PubMedQA & 4 & 50 & $0.155$ & $1.000$ & $0.292$ & $0.500$ \\
+PubMedQA & 5 & 50 & $0.163$ & $1.000$ & $0.425$ & $0.625$ \\
+\midrule
+TechQA & 0 & 50 & $0.144$ & $0.838$ & $0.000$ & $0.000$ \\
+TechQA & 1 & 50 & $0.146$ & $0.824$ & $0.009$ & $0.125$ \\
+TechQA & 2 & 50 & $0.146$ & $0.594$ & $0.029$ & $0.250$ \\
+TechQA & 3 & 50 & $0.158$ & $0.833$ & $0.031$ & $0.375$ \\
+TechQA & 4 & 50 & $0.161$ & $0.703$ & $0.047$ & $0.500$ \\
+TechQA & 5 & 50 & $0.155$ & $0.833$ & $0.049$ & $0.625$ \\
+\midrule
+\multicolumn{4}{l}{\emph{Kendall $\tau$ vs known ranking ($p$ in parens)}} & \\
+HotpotQA & --- & 5 cells & $\mathbf{+1.000}$ ($p{=}0.017$) & $-0.105$ ($p{=}0.80$) & $+1.000$ (trivial) & --- \\
+PubMedQA & --- & 6 cells & $\mathbf{+0.733}$ ($p{=}0.056$) & $-0.115$ ($p{=}0.77$) & $+1.000$ (trivial) & --- \\
+TechQA   & --- & 6 cells & $\mathbf{+0.600}$ ($p{=}0.136$) & $-0.138$ ($p{=}0.70$) & $+1.000$ (trivial) & --- \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}

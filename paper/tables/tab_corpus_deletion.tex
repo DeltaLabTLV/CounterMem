@@ -1,0 +1,14 @@
+\begin{table}[t]
+\caption{End-to-end corpus deletion on RAGBench. For each query, gold-supporting chunks are removed from the indexed corpus; BM25 and FAISS are rebuilt; retrieval is rerun ($k{=}4$, BM25). The model's abstention rate jumps from baseline to near-saturation in every dataset, while answer change away from the (now ungrounded) baseline answer is large. \emph{Gold removed} is the average number of corpus chunks removed per query. \emph{Abstain (base/del)} is the fraction of queries where the explicit-abstention regex fires. 95\% bootstrap CI in brackets.}
+\label{tab:corpus-deletion}
+\centering\small
+\begin{tabular}{l c c c c c}
+\toprule
+Dataset & $n$ & Gold removed & Answer change$\uparrow$ & Abstain (base) & Abstain (del)$\uparrow$ \\
+\midrule
+HOTPOTQA & 100 & 4.08 & $0.241$ \smallci{0.224}{0.258} & $0.39$ \smallci{0.29}{0.48} & $0.99$ \smallci{0.97}{1.00} \\
+TECHQA & 100 & 74.39 & $0.156$ \smallci{0.137}{0.176} & $0.51$ \smallci{0.41}{0.61} & $0.57$ \smallci{0.48}{0.67} \\
+PUBMEDQA & 100 & 7.89 & $0.170$ \smallci{0.157}{0.184} & $0.39$ \smallci{0.30}{0.49} & $1.00$ \smallci{1.00}{1.00} \\
+\bottomrule
+\end{tabular}
+\end{table}

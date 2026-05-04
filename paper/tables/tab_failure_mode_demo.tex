@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\caption{\textbf{Claim check for Table~\ref{tab:main-results-summary}.} Each row states the empirical question, the minimal evidence needed to answer it, and the conclusion. The detailed per-configuration matrices are artifact tables, not paper tables.}
+\label{tab:failure-mode-demo}
+\label{tab:mock-systems}
+\label{tab:dist-shift}
+\label{tab:corpus-deletion}
+\begin{tabularx}{\textwidth}{p{0.23\textwidth} p{0.38\textwidth} X}
+\toprule
+Question & Evidence & Conclusion \\
+\midrule
+Do interventional signals expose failures that observational faithfulness hides?
+& Across 27 RAGBench configurations, Upd ranges by $47$ pp and Contra by $51$ pp. Faith-tied pairs differ by $0.31$ Upd and $0.30$ Contra while differing by only $0.006$ RAGAS-faith.
+& Faithfulness saturation hides update inertia and conflict ignorance; these are distinct evidence-bound failure modes. \\
+\addlinespace
+Does source-dependence recover a known retrieval-quality ranking?
+& In mock gold/distractor systems, Kendall $\tau$ for $1{-}\mathrm{DAP}$ vs known quality is $+1.00$ HotpotQA, $+0.73$ PubMedQA, and $+0.60$ TechQA. RAGAS-faith is negative on all three: $[-0.14,-0.10]$.
+& The interventional signal tracks whether answers depend on injected support; realized-context faithfulness does not. \\
+\addlinespace
+Does the ranking transfer across datasets?
+& Mean Spearman $\rho$ over six $D_1{\to}D_2$ pairs: $1{-}\mathrm{DAP}=+0.68$, Recall@$k=+0.55$, RAGAS-faith $=+0.07$, RAGAS-cp $=-0.25$.
+& Selecting configurations by source-dependence is more stable under distribution shift than selecting by observational faithfulness. \\
+\addlinespace
+Does corpus deletion test a different regime from post-retrieval deletion?
+& After gold-support removal and retrieval rerun, abstention is $0.99$ HotpotQA and $1.00$ PubMedQA, but only $0.57$ TechQA.
+& HotpotQA/PubMedQA behave evidence-bound; TechQA exposes residual support in related technical-manual chunks. \\
+\bottomrule
+\end{tabularx}
+\end{table*}

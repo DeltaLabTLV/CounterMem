@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering\small
+\caption{\textbf{RAGChecker metrics on the three broken baselines, $n=100$.} RAGChecker (Amazon Research, 2024) provides component-level diagnostic metrics: retriever (claim\_recall, context\_precision) and generator (faithfulness, hallucination, etc.). Bottom row reports paired bootstrap delta $\mu_A - \mu_B$; $\circ$ marks CIs containing zero. Most metrics distinguish A from B at the metric level, but RAGChecker does not separate retrieval from rerank within the retriever component---obtaining stage attribution would require running RAGChecker at each pipeline stage's output, multiplying its LLM-call cost.}
+\label{tab:propagation-ragchecker-baselines}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l c c c c c c c c c c c}
+\toprule
+Baseline & precision & recall & F1 & claim\_recall & context\_precision & ctx\_utilization & noise\_sens.\,(rel) & noise\_sens.\,(irrel) & hallucination & self\_knowledge & faithfulness \\
+\midrule
+A & $0.24$ {\scriptsize $[0.18, 0.30]$} & $0.27$ {\scriptsize $[0.20, 0.35]$} & $0.19$ {\scriptsize $[0.14, 0.25]$} & $0.30$ {\scriptsize $[0.22, 0.38]$} & $0.15$ {\scriptsize $[0.11, 0.20]$} & $0.34$ {\scriptsize $[0.26, 0.44]$} & $0.16$ {\scriptsize $[0.11, 0.22]$} & $0.33$ {\scriptsize $[0.25, 0.41]$} & $0.26$ {\scriptsize $[0.20, 0.33]$} & $0.06$ {\scriptsize $[0.03, 0.09]$} & $0.67$ {\scriptsize $[0.59, 0.75]$} \\
+B & $0.16$ {\scriptsize $[0.11, 0.21]$} & $0.09$ {\scriptsize $[0.04, 0.14]$} & $0.07$ {\scriptsize $[0.03, 0.11]$} & $0.08$ {\scriptsize $[0.04, 0.12]$} & $0.04$ {\scriptsize $[0.02, 0.06]$} & $0.11$ {\scriptsize $[0.05, 0.17]$} & $0.02$ {\scriptsize $[0.01, 0.04]$} & $0.41$ {\scriptsize $[0.33, 0.49]$} & $0.42$ {\scriptsize $[0.34, 0.49]$} & $0.10$ {\scriptsize $[0.06, 0.14]$} & $0.48$ {\scriptsize $[0.41, 0.56]$} \\
+C & $0.41$ {\scriptsize $[0.36, 0.46]$} & $0.70$ {\scriptsize $[0.63, 0.77]$} & $0.46$ {\scriptsize $[0.41, 0.52]$} & $0.75$ {\scriptsize $[0.69, 0.80]$} & $0.46$ {\scriptsize $[0.41, 0.50]$} & $0.82$ {\scriptsize $[0.75, 0.88]$} & $0.36$ {\scriptsize $[0.30, 0.42]$} & $0.16$ {\scriptsize $[0.11, 0.22]$} & $0.07$ {\scriptsize $[0.04, 0.09]$} & $0.03$ {\scriptsize $[0.01, 0.04]$} & $0.91$ {\scriptsize $[0.88, 0.93]$} \\
+\midrule
+$\Delta$ A$-$B & $+0.08$ {\scriptsize $[+0.01, +0.16]$} & $+0.18$ {\scriptsize $[+0.09, +0.29]$} & $+0.12$ {\scriptsize $[+0.05, +0.20]$} & $+0.22$ {\scriptsize $[+0.12, +0.31]$} & $+0.12$ {\scriptsize $[+0.07, +0.17]$} & $+0.23$ {\scriptsize $[+0.12, +0.35]$} & $+0.14$ {\scriptsize $[+0.08, +0.20]$} & $-0.08$ {\scriptsize $[-0.17, +0.01]$} $\circ$ & $-0.15$ {\scriptsize $[-0.25, -0.06]$} & $-0.04$ {\scriptsize $[-0.08, -0.01]$} & $+0.19$ {\scriptsize $[+0.09, +0.28]$} \\
+\bottomrule
+\end{tabular}
+}
+\end{table*}

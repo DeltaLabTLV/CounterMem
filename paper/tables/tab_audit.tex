@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Intervention-validity audit on the synthetic interventions. We sampled $n{=}50$ examples each from \{base, Delete-All, Update, Contradiction\}-class outputs and used Claude-Sonnet (a judge LLM stronger than the system under test) to label whether each intervention payload was well-formed. Behavior labels from the same audit are used as the conflict-classifier rubric in Section~\ref{sec:failure-modes}.}
+\label{tab:audit}
+\centering\small
+\begin{tabular}{l c}
+\toprule
+Audit target & Validity \\
+\midrule
+Total items audited & 200 \\
+\midrule
+Base (no intervention) & $100.0\%$ \\
+Delete-All & $100.0\%$ \\
+Update injected & $96.0\%$ \\
+Contradiction injected & $82.0\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}

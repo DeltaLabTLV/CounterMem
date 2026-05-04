@@ -1,0 +1,18 @@
+\begin{table}[t]
+\caption{Calibration of reference-free and reference-based signals on ExpertQA ($n{=}500$). Examples are binned by signal value; ``Pos. fraction'' is the empirical proportion with $\text{support\_ratio}\geq 0.5$. $1{-}\mathrm{DAP}$ is coarse and bimodal, but the high bin has substantially higher empirical support. Spearman correlation with continuous support ratio is $0.306$ for $1{-}\mathrm{DAP}$ and $0.264$ for BaseQuality.}
+\label{tab:calibration}
+\centering\small
+\begin{tabular}{l c c c c c}
+\toprule
+Signal & Q1 & Q2 & Q3 & Q4 & Q5 \\
+\midrule
+1-DAP (mean signal) & -- & -- & $0.14$ & -- & $1.00$ \\
+1-DAP (pos.\ fraction) & -- & -- & $0.61$ & -- & $0.83$ \\
+BaseQuality (mean signal) & -- & $0.00$ & $0.18$ & $0.36$ & $0.54$ \\
+BaseQuality (pos.\ fraction) & -- & $0.57$ & $0.75$ & $0.78$ & $0.86$ \\
+\midrule
+& \multicolumn{5}{c}{$1-\mathrm{DAP}$: ECE $=0.270$, Brier $=0.358$} \\
+& \multicolumn{5}{c}{BaseQuality: ECE $=0.489$, Brier $=0.444$} \\
+\bottomrule
+\end{tabular}
+\end{table}

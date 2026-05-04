@@ -47,47 +47,46 @@ requirements.txt  Python dependencies
 
 ## Reproduction
 
-```bash
-pip install -r requirements.txt
-```
-
-Datasets are not bundled — they are public:
-
-- **RAGBench** splits via [`scripts/download_ragbench.py`](scripts/download_ragbench.py)
-- **ExpertQA** prepared by [`scripts/prepare_expertqa.py`](scripts/prepare_expertqa.py)
-- **DelucionQA** conflict subset (see paper §4 for the filter)
-
-Most experiment scripts read inputs from `data/` and write to `reports/`.
-After downloading the datasets, the full pipeline is:
+The whole pipeline is wrapped in [`reproduce.sh`](reproduce.sh). It installs
+dependencies, downloads the RAGBench splits, runs the CounterMem
+interventional evaluation on RAGBench and ExpertQA via the Claude API,
+runs the diagnostic-taxonomy and propagation analyses, and exports the
+LaTeX tables.
 
 ```bash
-# 1. Build retrievers and run end-to-end sweeps
-python scripts/run_e2e_retriever_sweep.py
-python scripts/k_sweep_end2end_langchain.py
+# full run (a few hours, depending on rate limits)
+ANTHROPIC_API_KEY=sk-ant-... ./reproduce.sh
 
-# 2. Run the CounterMem interventions on RAGBench / ExpertQA / DelucionQA
-python scripts/interventional_ragbench_eval.py
-python scripts/run_expertqa_countermem_ollama.py
-python scripts/exp5_naturalistic_conflict.py
+# fast plumbing check (--limit 5 per dataset, ~5 minutes)
+ANTHROPIC_API_KEY=sk-ant-... ./reproduce.sh --smoke
 
-# 3. Diagnostics, baselines, and audits
-python scripts/exp_diagnostic_taxonomy.py
-python scripts/ragas_propagation_baselines.py
-python scripts/ragchecker_propagation_baselines.py
-python scripts/exp3_audit_with_judge.py
-
-# 4. Analyses and table/figure exports
-python scripts/analyze_propagation_3x3.py
-python scripts/analyze_redundancy_ablation.py
-python scripts/analyze_targeted_repair.py
-python scripts/export_propagation_tables.py
-python scripts/plot_propagation_trace_distribution.py
+# pick a specific Claude model
+ANTHROPIC_API_KEY=sk-ant-... \
+  COUNTERMEM_MODEL=claude-3-5-haiku-latest \
+  COUNTERMEM_JUDGE_MODEL=claude-3-5-sonnet-latest \
+  ./reproduce.sh
 ```
 
-LLM-judge calls in the analysis scripts use the Anthropic Batches API with
-prompt caching; set `ANTHROPIC_API_KEY` before running them. Heavy
-generation runs (Qwen3-8B) use a local Ollama server — see the prompts and
-decoding settings inside `src/countermem/model.py`.
+Datasets are public and not bundled:
+
+- **RAGBench** splits — auto-downloaded by `scripts/download_ragbench.py`
+  inside the runner
+- **ExpertQA** — must be prepared once with
+  [`scripts/prepare_expertqa.py`](scripts/prepare_expertqa.py); the runner
+  picks it up if `data/ExpertQA/expertqa_flat.parquet` exists
+- **DelucionQA** conflict subset — see paper §4; the optional block at the
+  bottom of `reproduce.sh` runs it once you have the data
+
+The optional follow-ups at the bottom of `reproduce.sh` (commented out)
+cover the targeted single-stage repair, the RAGChecker-coherent probe
+(§5.5), the RAGAS / RAGChecker baselines, and the human-grounded ExpertQA
+validation. Uncomment the blocks you want to rerun.
+
+The analysis scripts use the Anthropic Batches API with prompt caching to
+keep judge cost bounded. Heavy generation runs (Qwen3-8B) use a local
+Ollama server; the prompts, decoding settings, and chat templates live in
+[`src/countermem/model.py`](src/countermem/model.py) and can be swapped for
+any OpenAI-compatible endpoint by overriding `--base-url` and `--model`.
 
 ## Notes for reviewers
 

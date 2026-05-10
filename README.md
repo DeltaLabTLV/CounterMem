@@ -133,6 +133,16 @@ for any OpenAI-compatible endpoint by overriding `--base-url` and
   matching name (e.g. Table 5 ← `analyze_redundancy_ablation.py`,
   Table 7 ← `analyze_targeted_repair.py`, Figure 2 ←
   `plot_propagation_trace_distribution.py`).
+- The ExpertQA multi-metric ensemble (Table 9, §5.3 headline) is
+  reproduced with the cluster-knockout pipeline:
+  [`scripts/expertqa_cluster_knockout.py`](scripts/expertqa_cluster_knockout.py)
+  submits a batch over claude-haiku-4-5 via the Anthropic Batches API
+  with prompt caching, then
+  [`scripts/analyze_expertqa_cnsmax.py`](scripts/analyze_expertqa_cnsmax.py)
+  refits the logistic-regression ensembles and reports the bootstrap
+  deltas. Cluster knockout deletes one whole semantic evidence unit at
+  a time (Eq. 7) and aggregates by `max_i` — high CNS flags
+  cluster-level dependence rather than averaging it away.
 
 ## License
 

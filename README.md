@@ -1,6 +1,6 @@
 # CounterMem
 
-Anonymous code release for the NeurIPS 2026 submission:
+Anonymous code release for the EMNLP 2026 submission:
 
 > **CounterMem: Counterfactual Evaluation of Non-Parametric Memory Use in
 > Retrieval-Augmented Generation**

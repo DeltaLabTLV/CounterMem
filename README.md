@@ -1,9 +1,11 @@
 # CounterMem
 
-Anonymous code release for the EMNLP 2026 submission:
+Code release for the paper (Findings of EMNLP 2026):
 
 > **CounterMem: Counterfactual Evaluation of Non-Parametric Memory Use in
 > Retrieval-Augmented Generation**
+>
+> Mikhail Baklanov, Oren Barkan, Noam Koenigstein
 
 ![CounterMem protocol overview](assets/CounterMem.png)
 
@@ -147,3 +149,14 @@ for any OpenAI-compatible endpoint by overriding `--base-url` and
 ## License
 
 MIT — see [LICENSE](LICENSE).
+
+## Citation
+
+```bibtex
+@inproceedings{baklanov2026countermem,
+  title     = {CounterMem: Counterfactual Evaluation of Non-Parametric Memory Use in Retrieval-Augmented Generation},
+  author    = {Baklanov, Mikhail and Barkan, Oren and Koenigstein, Noam},
+  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2026},
+  year      = {2026}
+}
+```

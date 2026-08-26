@@ -28,8 +28,8 @@ state edits (delete-all, semantic-cluster knockout, distractor addition,
 update replacement, contradiction injection), applies them at the three
 pipeline points above, regenerates the answer, and records whether
 behaviour changes in the expected direction. The propagation trace then
-attributes failure to retrieval, reranking, or generation — at no extra
-LLM-call cost beyond the behavioural test itself.
+attributes failure to retrieval, reranking, or generation, read off the
+generations the behavioural test already issues.
 
 The protocol targets *evidence-bound* deployments — systems that promise
 to answer only when retrieved evidence is sufficient, abstain when it is
@@ -63,6 +63,16 @@ tied to a specific clause of that contract.
   TechQA abstention only moves 0.51 → 0.57, because the residual corpus
   still contains plausible non-gold support — a corpus property
   CounterMem makes operationally testable.
+- **Not a Claude artifact.** Holding prompts, contexts, and synthesized
+  payloads fixed and swapping only the generator (Claude-4.5-Haiku,
+  GPT-5.4-mini, open-weight Qwen3-8B) on the same 566 rows, contradiction
+  failure is 51.6 / 53.9 / 79.7% and update-ignored 34.5 / 39.9 / 19.8%;
+  re-judging everything with an out-of-family judge (GPT-5.4-mini) moves
+  cells by at most 7 points and preserves every conclusion.
+- **Detectors agree with humans as well as humans agree with each
+  other.** On a blind two-annotator sample (n=100), conflict-acknowledgment
+  inter-annotator κ=0.81 vs detector κ=0.83/0.92; the binary
+  update-ignored decision reaches precision 80–100% and recall 86–94%.
 
 ## Repository layout
 
@@ -113,8 +123,35 @@ Datasets are public and not bundled:
 
 The optional follow-ups at the bottom of `reproduce.sh` (commented out)
 cover the targeted single-stage repair, the RAGChecker-coherent probe
-(§5.5), the RAGAS / RAGChecker baselines, and the human-grounded ExpertQA
+(§5.3), the RAGAS / RAGChecker baselines, and the human-grounded ExpertQA
 validation. Uncomment the blocks you want to rerun.
+
+### Cross-generator / cross-judge robustness (§5.4, Table 5)
+
+Reuses the coherent-intervention targets produced by
+`scripts/exp_coherent_interventions.py` and changes only the generator.
+
+```bash
+# answers from a non-Claude generator on the same 593 targets
+OPENAI_API_KEY=sk-... python3 scripts/gen_coherent_multigen.py --backend openai --model gpt-5.4-mini
+python3 scripts/gen_coherent_multigen.py --backend ollama --model qwen3:8b   # local Ollama server
+
+# judge every generator with the paper's judge and with an out-of-family judge
+python3 scripts/judge_coherent_multigen.py --answers reports/generalization/openai_gpt-5.4-mini_answers.parquet --judge-backend anthropic
+python3 scripts/judge_coherent_multigen.py --answers reports/generalization/openai_gpt-5.4-mini_answers.parquet --judge-backend openai
+
+# assemble Table 5 (one block per judge)
+python3 scripts/assemble_generalization_table.py --judge claude-sonnet-4-6
+python3 scripts/assemble_generalization_table.py --judge gpt-5.4-mini
+```
+
+### Detector validation against human labels (§5.4, Table 14)
+
+```bash
+python3 scripts/build_detector_validation_sample.py        # stratified n=100 sample + hidden key
+python3 scripts/annotation_ui_detectors.py --annotator you  # blind web UI, one per annotator
+python3 scripts/score_detector_validation.py               # κ, precision/recall per detector
+```
 
 The analysis scripts use the Anthropic Batches API with prompt caching to
 keep judge cost bounded. Heavy generation runs (Qwen3-8B) use a local
@@ -130,11 +167,19 @@ for any OpenAI-compatible endpoint by overriding `--base-url` and
   regenerates miniature versions in about five minutes.
 - Row-level intervention traces and judge prompts are shipped under
   `scripts/` (search for `JUDGE_PROMPT` and the `*_judge.py` drivers).
-- Main entry points referenced in the paper map onto scripts with the
-  matching name (e.g. Table 5 ← `analyze_redundancy_ablation.py`,
-  Table 7 ← `analyze_targeted_repair.py`, Figure 2 ←
-  `plot_propagation_trace_distribution.py`).
-- The ExpertQA multi-metric ensemble (Table 9, §5.3 headline) is
+- Main entry points referenced in the paper map onto scripts as follows:
+  Table 2 (failure-mode detection on RAGBench-27) ←
+  `analyze_retriever_sweep.py`; Table 3 (stage diagnosis and targeted
+  repair) ← `exp_targeted_repair.py` + `analyze_targeted_repair.py`;
+  Table 4 (failures among RAGChecker-approved answers) ←
+  `exp_coherent_interventions.py` + `coherent_ragchecker.py` +
+  `analyze_coherent_interventions.py`; Table 5 / Table 13
+  (cross-generator, cross-judge) ← `assemble_generalization_table.py`;
+  Table 14 (detector validation) ← `score_detector_validation.py`;
+  Table 17 (matched-faithfulness threshold sensitivity) ←
+  `matched_faith_sensitivity.py`; Figure 2 (mock gold/distractor
+  systems) ← `mock_systems_pipeline.py` + `plot_mock_systems.py`.
+- The ExpertQA multi-metric ensemble (Table 10, Appendix D) is
   reproduced with the cluster-knockout pipeline:
   [`scripts/expertqa_cluster_knockout.py`](scripts/expertqa_cluster_knockout.py)
   submits a batch over claude-haiku-4-5 via the Anthropic Batches API

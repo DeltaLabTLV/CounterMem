@@ -144,7 +144,7 @@ echo "Map of paper artefacts -> producing scripts is in README.md."
 #   python3 scripts/exp_propagation_3x3.py   --api-key "$ANTHROPIC_API_KEY" --judge-model "$JUDGE_MODEL"
 #   python3 scripts/analyze_targeted_repair.py
 #
-# Coherent-intervention RAGChecker probe (Section 5.5):
+# Coherent-intervention RAGChecker probe (Section 5.3):
 #   python3 scripts/coherent_ragchecker.py            --api-key "$ANTHROPIC_API_KEY"
 #   python3 scripts/analyze_coherent_interventions.py
 #

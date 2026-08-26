@@ -123,12 +123,11 @@ Ollama server; the prompts, decoding settings, and chat templates live in
 for any OpenAI-compatible endpoint by overriding `--base-url` and
 `--model`.
 
-## Notes for reviewers
+## Reproducing the paper's numbers
 
-- Results in the paper come from the parquet / JSON files in `reports/`
-  of the original repo; those are not redistributed here because of
-  size, but `reproduce.sh --smoke` regenerates miniature versions in
-  about five minutes.
+- The paper's results come from parquet / JSON files under `reports/`,
+  which are not redistributed here because of size; `reproduce.sh --smoke`
+  regenerates miniature versions in about five minutes.
 - Row-level intervention traces and judge prompts are shipped under
   `scripts/` (search for `JUDGE_PROMPT` and the `*_judge.py` drivers).
 - Main entry points referenced in the paper map onto scripts with the

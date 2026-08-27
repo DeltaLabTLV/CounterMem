@@ -1,0 +1,18 @@
+# Development / test dependencies.
+#
+# Install AFTER requirements.txt, as a separate pip step:
+#     pip install -r requirements.txt
+#     pip install -r requirements-dev.txt
+#
+# These are kept out of requirements.txt on purpose. `langchain-anthropic`
+# requires a recent `anthropic` (>=0.39), while `ragchecker`'s `refchecker`
+# dependency in requirements.txt pins `anthropic<0.30`. Both cannot be solved
+# in a single `pip install -r requirements.txt` resolve (ResolutionImpossible).
+# Installing this file as a second transaction upgrades `anthropic` and only
+# warns about the (optional, baseline-only) refchecker pin instead of failing.
+
+pytest>=7.0.0
+
+# Used by tools/anthropic_cached_chat.py::CachedChatAnthropic and exercised by
+# tests/test_anthropic_cached_chat.py.
+langchain-anthropic>=0.3.0
